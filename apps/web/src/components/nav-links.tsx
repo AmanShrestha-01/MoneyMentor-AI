@@ -13,7 +13,10 @@ const studentNav = [
   { label: "Profile & Privacy", href: "/privacy" },
 ];
 
-const projectNav = [{ label: "About this project", href: "/project" }];
+const projectNav = [
+  { label: "About this project", href: "/project" },
+  { label: `How ${brand.assistantName} works`, href: "/how-it-works" },
+];
 
 function NavItem({ label, href, active }: { label: string; href: string; active: boolean }) {
   return (

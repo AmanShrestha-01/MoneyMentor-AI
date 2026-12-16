@@ -128,6 +128,9 @@ export default function ProjectPage() {
           <Link href="/chat" className="inline-flex min-h-11 items-center rounded-lg bg-[#2dd4bf] px-4 text-sm font-semibold text-[#14213d] hover:bg-[#5eead4]">
             Try the {brand.assistantName} walkthrough
           </Link>
+          <Link href="/how-it-works" className="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-4 text-sm font-semibold text-white hover:bg-white/10">
+            See how {brand.assistantName} works, step by step
+          </Link>
           <Link href="/" className="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-4 text-sm font-semibold text-white hover:bg-white/10">
             Open the student dashboard
           </Link>
