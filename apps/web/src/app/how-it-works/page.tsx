@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RouteIcon } from "@/components/icons";
 import { PipelineDemo } from "@/components/pipeline-demo";
 import { Note, PageHeader } from "@/components/ui";
 import { brand } from "@/lib/brand";
@@ -8,7 +9,7 @@ export const metadata: Metadata = { title: `How ${brand.assistantName} works` };
 export default function HowItWorksPage() {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={`How ${brand.assistantName} works`}>
+      <PageHeader title={`How ${brand.assistantName} works`} orb="orb-teal" icon={<RouteIcon className="size-7" />}>
         Follow one student question through the system, step by step. The AI proposes; the backend decides; tested
         code does the math.
       </PageHeader>

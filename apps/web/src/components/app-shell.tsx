@@ -1,48 +1,62 @@
-import { NavLinks } from "@/components/nav-links";
+import Link from "next/link";
+import { Dock, ProfileButton } from "@/components/nav-links";
 import { brand } from "@/lib/brand";
 
 function Logo() {
   return (
-    <span className="flex items-center gap-2 text-lg font-bold tracking-tight">
-      <span
-        aria-hidden="true"
-        className="grid size-8 place-items-center rounded-lg bg-primary text-sm text-primary-foreground"
-      >
-        M
+    <Link href="/" className="group flex items-center gap-2.5 rounded-full pr-2">
+      <span aria-hidden="true" className="orb orb-green size-9 transition-transform duration-300 group-hover:rotate-[20deg] group-hover:scale-110" />
+      <span className="flex flex-col leading-none">
+        <span className="text-[17px] font-bold tracking-tight">{brand.productName}</span>
+        <span className="mt-1 hidden text-[11px] text-muted-foreground lg:block">{brand.tagline}</span>
       </span>
-      {brand.productName}
-    </span>
+    </Link>
   );
 }
 
-// Sidebar on wide screens; on narrow screens the same column wraps above the content.
+// Glass layout: soft ambient light behind everything, a slim top bar, a floating dock,
+// and one centered content column. The dock is fixed (bottom on phones, top-center on
+// wider screens), so the main column and footer leave room for it on phones.
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-wrap">
+    <div className="relative min-h-screen">
+      <div aria-hidden="true" className="ambient">
+        <span />
+        <span />
+        <span />
+      </div>
+
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-surface focus:px-4 focus:py-2 focus:font-semibold"
       >
         Skip to main content
       </a>
 
-      <aside className="flex min-w-0 flex-[1_1_220px] flex-col gap-6 border-b border-border bg-card px-4 py-6 lg:max-w-64 lg:border-b-0 lg:border-r">
-        <div className="px-3">
-          <Logo />
-          <p className="mt-1 text-xs text-muted-foreground">{brand.tagline}</p>
-        </div>
-        <nav aria-label="Main">
-          <NavLinks />
-        </nav>
-        <p className="mt-auto rounded-xl bg-notice p-3 text-xs leading-relaxed text-notice-foreground">
-          <strong className="font-semibold">Research prototype.</strong> Fictional data.{" "}
+      <header className="relative z-30 mx-auto flex h-[76px] w-full max-w-6xl items-center justify-between gap-4 px-4 pt-4 sm:px-6">
+        <Logo />
+        <ProfileButton />
+      </header>
+      <Dock />
+
+      <main id="main" className="mx-auto w-full max-w-6xl px-4 pb-32 pt-8 sm:px-6 md:pb-16 lg:pt-10">
+        {children}
+      </main>
+
+      <footer className="mx-auto mb-28 flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-xs text-muted-foreground sm:px-6 md:mb-8">
+        <p className="glass max-w-xl rounded-2xl px-4 py-3 leading-relaxed">
+          <strong className="font-semibold text-foreground">Research prototype.</strong> Fictional data.{" "}
           {brand.assistantName}&apos;s AI is not connected yet. Not financial advice.
         </p>
-      </aside>
-
-      <main id="main" className="min-w-0 flex-[999_1_560px] px-4 py-8 sm:px-6 lg:px-10 lg:py-10">
-        <div className="mx-auto w-full max-w-5xl">{children}</div>
-      </main>
+        <nav aria-label="Research" className="flex flex-wrap gap-2">
+          <Link href="/project" className="glass lift rounded-full px-4 py-2 font-semibold text-foreground">
+            About this project
+          </Link>
+          <Link href="/how-it-works" className="glass lift rounded-full px-4 py-2 font-semibold text-foreground">
+            How {brand.assistantName} works
+          </Link>
+        </nav>
+      </footer>
     </div>
   );
 }

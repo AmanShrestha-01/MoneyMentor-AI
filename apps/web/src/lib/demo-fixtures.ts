@@ -31,6 +31,9 @@ export const demoStudent = {
     minutes: 5,
     reason: "Connects to your goal of planning for rent each month.",
   },
+  // A fictional month, in whole dollars. The dashboard runs it through calculateCashFlow.
+  month: { income: 900, spent: 820 },
+  streakDays: 4,
   suggestedQuestions: [
     "I have $500, rent is $350, and I want to buy something for $200. What's left?",
     "What's the difference between subsidized and unsubsidized loans?",

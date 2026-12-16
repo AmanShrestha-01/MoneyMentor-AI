@@ -199,7 +199,25 @@ the research team approves procedures (`RESEARCH_BOUNDARIES.md`).
 
 ## 9. Frontend
 
-The Next.js preview (Phase 1) is unchanged: six student screens, `/project`, and
-`/how-it-works`, all scripted with fictional data. **Known conflict:** `/project` and
-`/how-it-works` still describe n8n and "six agent functions". They should be updated or
-replaced when the minimal real interface is built (Week 4).
+**Implemented (2026-12-16, branch `feat/glass-ui`): glass UI, still a scripted preview.**
+Seven student screens (Home, Learn, Ask Milo, Decision Lab, Resources, Crew, Profile &
+Privacy) plus `/project` and `/how-it-works`. All data is fictional and no AI model is
+called. The chat walkthrough still uses the TypeScript cash-flow preview calculator, not
+`POST /tools/budget`.
+
+- **Design system** (`apps/web/src/app/globals.css`): shadcn-style tokens (green primary
+  `#15803d` for AA contrast with white text; brighter green only for decoration), glass
+  surfaces (`backdrop-filter`), glossy CSS orbs, a fixed floating dock for navigation.
+- **3D and motion are CSS only.** `<Tilt>` and `<OrbHero>` turn the pointer position into
+  CSS custom properties, and the stylesheet applies `perspective` transforms, a glare, and
+  parallax. Nothing re-renders on pointer move. `prefers-reduced-motion` turns all motion
+  off. No new dependencies (D-024).
+- **Crew labels** (`apps/web/src/lib/crew.ts`): display names for the seven roles (Luffy =
+  orchestrator, Nami = decision support, Chopper = safety, Robin, Zoro, Usopp, Sanji).
+  Code, logs, and evals keep the functional `Role` values (D-025). `crew.test.ts` parses
+  `contracts.py`, so a renamed role or an untrue "runs in the demo graph" badge fails the
+  frontend tests.
+
+**Known conflicts:** `/how-it-works` still describes n8n, and `/project` still has the
+proposal's "six agent functions" card. Both should be reconciled with §3 when the minimal
+real interface is built (Week 4).

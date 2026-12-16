@@ -238,3 +238,34 @@ the order of the gateway checks. These are the security design.
 
 **Delegate this.** Graph wiring boilerplate, trace plumbing, and test scaffolding, once
 the contracts are written.
+
+## 10. Pointer-driven 3D with CSS variables (no re-render)
+
+**Purpose.** Make cards tilt toward the pointer and orbs drift in parallax without
+re-rendering React on every mouse move, and without a 3D library.
+
+**Where it fits.** `apps/web/src/components/tilt.tsx`, `orb-hero.tsx`, and the `.tilt`,
+`.parallax`, and `.orb` rules in `apps/web/src/app/globals.css`.
+
+**When industry uses it.** Hover cards, product tiles, and hero sections on marketing and
+fintech sites. Writing to `style.setProperty` (or a ref) instead of React state is the
+standard way to animate at pointer speed: state updates would re-render the component
+tree 60 times a second.
+
+**Example.**
+```tsx
+// In the pointer handler: write numbers, not React state.
+el.style.setProperty("--ry", `${(x - 0.5) * 2 * max}deg`);
+el.style.setProperty("--rx", `${(0.5 - y) * 2 * max}deg`);
+```
+```css
+.tilt { transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); }
+@media (prefers-reduced-motion: reduce) { .tilt { transform: none; } }
+```
+
+**Own this.** The accessibility rules: motion is decoration only, reduced-motion turns it
+off, decorative elements are `aria-hidden`, and text contrast is checked on the real
+background.
+
+**Delegate this.** Tuning easing curves, shadow values, and gradient stops.
+

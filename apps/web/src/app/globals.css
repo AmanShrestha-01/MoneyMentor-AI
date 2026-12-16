@@ -1,46 +1,78 @@
 @import "tailwindcss";
 
 /*
- * MoneyMentor design tokens.
- * Names follow the shadcn/ui convention (background, foreground, primary, muted, ...)
- * so shadcn components can be added later without re-theming.
- * Contrast targets WCAG AA: foreground/background ≥ 4.5:1 for body text.
+ * MoneyMentor design tokens — "glass" theme.
+ * Light glass surfaces on a soft green-grey background, glossy 3D orbs, green for learning
+ * and progress, orange only for shortfalls. Names follow the shadcn/ui convention
+ * (background, foreground, primary, muted, ...) so shadcn components can be added later.
+ *
+ * Contrast (WCAG AA): text colors are checked against both --background and white.
+ * --primary (#15803d) carries white text at 5.0:1; the brighter --primary-bright is used
+ * only for decoration (bars, glows), never for text or as a button background.
  */
 :root {
-  --background: #faf7f2; /* warm off-white */
-  --card: #ffffff;
-  --foreground: #14213d; /* deep navy */
-  --muted: #f1ece4;
-  --muted-foreground: #4a5568;
-  --primary: #0f766e; /* teal — primary actions */
+  --background: #f4f7f4;
+  --card: rgb(255 255 255 / 0.72); /* glass */
+  --surface: #ffffff; /* solid: inputs, popovers */
+  --foreground: #111813;
+  --muted: #e9efeb;
+  --muted-foreground: #56635b;
+  --primary: #15803d;
+  --primary-hover: #166534;
+  --primary-bright: #16a34a;
   --primary-foreground: #ffffff;
-  --primary-soft: #e3f2ef;
-  --accent: #e8effa; /* subtle blue */
-  --accent-foreground: #1e3a8a;
-  --notice: #fdf3e1;
-  --notice-foreground: #7a4a00;
-  --border: #e6e0d6;
-  --ring: #0f766e;
-  --radius: 1rem;
+  --primary-soft: #dcfce7;
+  --primary-ink: #14532d; /* green text on --primary-soft */
+  --accent: #e0f2fe;
+  --accent-foreground: #075985;
+  --notice: #ffedd5;
+  --notice-foreground: #9a3412;
+  --danger: #b91c1c;
+  --warm: #f59e0b; /* purchases and interest in charts (decorative, never text) */
+  --border: rgb(17 24 19 / 0.09);
+  --input: #c5d0c8;
+  --ink: #111813; /* the dark dock */
+  --ring: #15803d;
+  --radius: 1.5rem;
+
+  /* Glossy orb gradients (decorative). */
+  --orb-green: radial-gradient(circle at 38% 32%, #bbf7d0, #22c55e 55%, #14532d);
+  --orb-lime: radial-gradient(circle at 38% 32%, #d9f99d, #65a30d 55%, #1a2e05);
+  --orb-emerald: radial-gradient(circle at 38% 32%, #a7f3d0, #10b981 55%, #064e3b);
+  --orb-grey: radial-gradient(circle at 38% 32%, #f3f4f6, #9ca3af 55%, #1f2937);
+  --orb-sky: radial-gradient(circle at 38% 32%, #bae6fd, #0ea5e9 55%, #0c4a6e);
+  --orb-teal: radial-gradient(circle at 38% 32%, #99f6e4, #14b8a6 55%, #134e4a);
+  --orb-amber: radial-gradient(circle at 38% 32%, #fde68a, #f59e0b 55%, #78350f);
+  --orb-indigo: radial-gradient(circle at 38% 32%, #c7d2fe, #6366f1 55%, #1e1b4b);
+  --orb-rose: radial-gradient(circle at 38% 32%, #fecdd3, #f43f5e 55%, #4c0519);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-card: var(--card);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-bright: var(--primary-bright);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-primary-ink: var(--primary-ink);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-notice: var(--notice);
   --color-notice-foreground: var(--notice-foreground);
+  --color-danger: var(--danger);
+  --color-warm: var(--warm);
   --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ink: var(--ink);
   --color-ring: var(--ring);
   --radius-card: var(--radius);
-  --font-sans: var(--font-jakarta);
+  --font-sans: var(--font-inter);
+  --font-hand: var(--font-caveat);
 }
 
 body {
@@ -50,5 +82,183 @@ body {
 
 :focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+/* ---------- Ambient background: soft green light behind the glass ---------- */
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ambient span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  animation: drift 22s ease-in-out infinite alternate;
+}
+.ambient span:nth-child(1) { left: -8%; top: -10%; width: 46vw; height: 46vw; background: #bbf7d0; }
+.ambient span:nth-child(2) { right: -12%; top: 18%; width: 38vw; height: 38vw; background: #d9f99d; animation-delay: -6s; opacity: 0.4; }
+.ambient span:nth-child(3) { left: 30%; bottom: -24%; width: 44vw; height: 44vw; background: #a7f3d0; animation-delay: -12s; opacity: 0.45; }
+
+@keyframes drift {
+  to { transform: translate3d(4vw, 3vh, 0) scale(1.08); }
+}
+
+/* ---------- Glass surfaces ---------- */
+.glass {
+  background: var(--card);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.85) inset,
+    0 12px 32px rgb(16 24 20 / 0.08);
+}
+.glass-dark {
+  background: rgb(17 24 19 / 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.25);
+}
+
+/* ---------- Glossy 3D orbs ---------- */
+.orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  color: #fff;
+  background: var(--orb, var(--orb-green));
+  box-shadow:
+    inset -6px -10px 18px rgb(0 0 0 / 0.28),
+    inset 6px 8px 14px rgb(255 255 255 / 0.55),
+    0 12px 26px rgb(21 128 61 / 0.22);
+}
+.orb::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  top: 10%;
+  width: 38%;
+  height: 26%;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.7);
+  filter: blur(3px);
+  pointer-events: none;
+}
+.orb > * { position: relative; z-index: 1; text-shadow: 0 1px 3px rgb(0 0 0 / 0.45); }
+.orb-green { --orb: var(--orb-green); }
+.orb-lime { --orb: var(--orb-lime); }
+.orb-emerald { --orb: var(--orb-emerald); }
+.orb-grey { --orb: var(--orb-grey); }
+.orb-sky { --orb: var(--orb-sky); }
+.orb-teal { --orb: var(--orb-teal); }
+.orb-amber { --orb: var(--orb-amber); }
+.orb-indigo { --orb: var(--orb-indigo); }
+.orb-rose { --orb: var(--orb-rose); }
+
+.bob { animation: float 6s ease-in-out infinite; }
+.bob-slow { animation: float 8s ease-in-out infinite; animation-delay: -3s; }
+.bob-late { animation: float 7s ease-in-out infinite; animation-delay: -5s; }
+@keyframes float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -10px; }
+}
+
+/* ---------- 3D tilt (driven by <Tilt>, which sets --rx/--ry/--mx/--my) ---------- */
+.tilt {
+  --rx: 0deg;
+  --ry: 0deg;
+  --lift: 0px;
+  position: relative;
+  transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(var(--lift));
+  transform-style: preserve-3d;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease;
+  will-change: transform;
+}
+.tilt[data-active="true"] {
+  --lift: 12px;
+  transition: transform 0.08s linear, box-shadow 0.35s ease;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.85) inset,
+    0 26px 50px rgb(16 24 20 / 0.16);
+}
+/* Moving glare that follows the pointer. */
+.tilt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.3), transparent 42%);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+.tilt[data-active="true"]::before { opacity: 1; }
+.pop { transform: translateZ(36px); }
+
+/* ---------- Simple hover lift for links and small cards ---------- */
+.lift {
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.25s ease, background-color 0.2s ease;
+}
+.lift:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 36px rgb(16 24 20 / 0.12);
+}
+
+/* ---------- Progress bar shimmer ---------- */
+.bar-fill {
+  background: linear-gradient(90deg, var(--primary-bright), #4ade80);
+  box-shadow: 0 0 12px rgb(34 197 94 / 0.45);
+  transition: width 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ---------- Entrance animation ---------- */
+/* Uses `translate`, not `transform`, so it never fights the tilt transform. */
+.rise { animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+@keyframes rise {
+  from { opacity: 0; translate: 0 14px; }
+}
+
+/* Motion is decoration only: respect the student's system setting. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .tilt, .tilt[data-active="true"] { transform: none; }
+  .lift:hover { transform: none; }
+  .pop { transform: none; }
+}
+
+/* ---------- Parallax orbs (driven by <OrbHero>, which sets --px/--py from -1..1) ---------- */
+.parallax {
+  --d: 10;
+  transform: translate3d(calc(var(--px, 0) * var(--d) * 1px), calc(var(--py, 0) * var(--d) * 1px), 0);
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.orb-hover {
+  transition: scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.3s ease;
+}
+.orb-hover:hover { scale: 1.12; filter: saturate(1.15); }
+
+/* Progress ring: a conic gradient masked into a ring. Set --p (0..100). */
+.progress-ring {
+  --p: 0;
+  background: conic-gradient(var(--primary-bright) calc(var(--p) * 1%), var(--muted) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .parallax { transform: none; }
+  .orb-hover:hover { scale: none; }
 }

@@ -97,7 +97,7 @@ export function PipelineDemo() {
               aria-pressed={selected}
               onClick={() => chooseScenario(s)}
               className={`flex flex-col gap-1 rounded-card border-2 p-4 text-left ${
-                selected ? "border-primary bg-primary-soft" : "border-border bg-card hover:bg-muted"
+                selected ? "border-primary bg-primary-soft" : "border-input bg-surface hover:border-primary/60"
               }`}
             >
               <span className="font-semibold">{s.title}</span>
@@ -107,7 +107,7 @@ export function PipelineDemo() {
         })}
       </div>
 
-      <section aria-label="The student's message" className="flex flex-col gap-2 rounded-card border border-border bg-card p-5">
+      <section aria-label="The student's message" className="flex flex-col gap-2 glass rounded-card p-5">
         <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">The student types</span>
         <p className="max-w-2xl self-start rounded-[16px_16px_16px_4px] bg-primary px-4 py-3 leading-relaxed text-primary-foreground">
           {scenario.message}
@@ -130,7 +130,7 @@ export function PipelineDemo() {
       </div>
 
       <div className="flex flex-wrap items-start gap-5">
-        <ol aria-label="Pipeline stages" className="flex min-w-0 flex-[1_1_340px] flex-col gap-1.5 rounded-card border border-border bg-card p-3">
+        <ol aria-label="Pipeline stages" className="flex min-w-0 flex-[1_1_340px] flex-col gap-1.5 glass rounded-card p-3">
           {stages.map((s, i) => {
             const revealed = i <= step;
             const status = scenario.steps[s.id].status;
@@ -175,7 +175,7 @@ export function PipelineDemo() {
         </ol>
 
         {/* On narrow screens the detail comes first, so Play shows what's happening without scrolling. */}
-        <section aria-live="polite" aria-labelledby="stage-title" className="order-first flex min-w-0 flex-[999_1_420px] flex-col gap-4 rounded-card border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-6 lg:order-none">
+        <section aria-live="polite" aria-labelledby="stage-title" className="order-first flex min-w-0 flex-[999_1_420px] flex-col gap-4 glass rounded-card p-5 sm:p-6 lg:sticky lg:top-6 lg:order-none">
           <div className="flex flex-col gap-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Step {step + 1} · {stage.sprint}
@@ -208,7 +208,7 @@ export function PipelineDemo() {
         </section>
       </div>
 
-      <section aria-labelledby="reply-title" className="flex flex-col gap-3 rounded-card border border-border bg-card p-5 sm:p-6">
+      <section aria-labelledby="reply-title" className="flex flex-col gap-3 glass rounded-card p-5 sm:p-6">
         <h2 id="reply-title" className="font-semibold">What the student sees</h2>
         {finished ? (
           <p className="max-w-2xl rounded-[4px_16px_16px_16px] bg-muted px-4 py-3.5 leading-relaxed">
@@ -226,12 +226,12 @@ export function PipelineDemo() {
         <h2 id="legend-title" className="font-semibold">Who does what</h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {(Object.keys(components) as Component[]).map((c) => (
-            <li key={c} className="flex flex-col items-start gap-2 rounded-xl border border-border bg-card p-4">
+            <li key={c} className="flex flex-col items-start gap-2 rounded-2xl bg-surface/60 p-4">
               <ComponentChip component={c} />
               <span className="text-sm leading-relaxed">{components[c].role}</span>
             </li>
           ))}
-          <li className="flex flex-col items-start gap-2 rounded-xl border border-dashed border-muted-foreground bg-card p-4">
+          <li className="flex flex-col items-start gap-2 rounded-xl border border-dashed border-muted-foreground bg-surface/50 p-4">
             <span className="rounded-full border border-dashed border-muted-foreground px-2.5 py-0.5 text-xs font-semibold">n8n</span>
             <span className="text-sm leading-relaxed">Runs the multi-step workflow and retries; holds no permissions</span>
           </li>
