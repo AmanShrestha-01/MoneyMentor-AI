@@ -1,208 +1,205 @@
 # Architecture
 
-Each section is labeled **Implemented** (exists and verified) or **Proposed** (design
-intent, not built). Proposed designs will change as we learn; record changes in
-`DECISIONS.md`.
+Status labels used throughout:
+**Implemented** (exists and verified by tests) ·
+**Deterministic stub** (runs, but fixed rules stand in for a model) ·
+**Contract only** (typed contract exists, no node) ·
+**Proposed** (design intent, not built).
+
+The direction here is our engineering choice, not a requirement of the proposal
+(`PROJECT_BRIEF.md` §2). Record changes in `DECISIONS.md`.
 
 ---
 
-## 1. System overview
+## 1. What exists now
 
-```
-                         ┌───────────────────────────────────────────────┐
-  Student browser ──────▶│ apps/web  (Next.js)                           │
-                         │  UI only. Server components call the API.     │
-                         └───────────────┬───────────────────────────────┘
-                                         │ HTTPS + session (Proposed)
-                         ┌───────────────▼───────────────────────────────┐
-                         │ services/api  (FastAPI)                       │
-                         │  POLICY ENFORCEMENT POINT                     │
-                         │  authn · authz · consent · validation ·       │
-                         │  safety checks · tool execution · audit       │
-                         └──┬──────────────┬──────────────┬──────────────┘
-                            │              │              │
-                 ┌──────────▼───┐  ┌───────▼───────┐  ┌───▼──────────────┐
-                 │ PostgreSQL   │  │ Model provider│  │ n8n (Proposed)   │
-                 │ (Implemented │  │ abstraction   │  │ workflow runs,   │
-                 │  connection) │  │ Claude/Gemini │  │ retries, routing │
-                 └──────────────┘  │ (Proposed)    │  │ calls back into  │
-                                   └───────────────┘  │ the API only     │
-                                                      └──────────────────┘
+```mermaid
+flowchart LR
+  subgraph web["apps/web (Next.js) - UI preview, fictional data"]
+    UI["Student screens + /project + /how-it-works<br/>(scripted, no AI)"]
+  end
+  subgraph api["services/api (FastAPI)"]
+    H["GET /health, /health/ready"]
+    T["POST /tools/budget"]
+    S["schemas/budget.py<br/>BudgetInput (StrictInt)"]
+    B["tools/budget.py<br/>calculate_budget (stdlib only)"]
+    CF["tools/cash_flow.py<br/>(Decimal, no endpoint)"]
+    subgraph agents["agents/ - INFRASTRUCTURE DEMO, no model"]
+      O["orchestrator<br/>(stub)"] --> DS["decision_support<br/>(stub)"]
+      DS --> G["tool_gateway<br/>(application code)"]
+      G --> DS
+      DS --> O
+      O --> SR["safety_escalation<br/>(stub)"]
+      SR --> O
+      O --> F["finalize"]
+    end
+    R["evals/runner.py"]
+  end
+  DB[("PostgreSQL<br/>connection only, no tables")]
+  DATA[["evals/scenarios/budget_v1.json<br/>12 dev cases"]]
+
+  UI -. "health status only" .-> H
+  H --> DB
+  T --> S --> B
+  G --> S
+  R --> DATA
+  R --> O
 ```
 
-### Responsibility split (the most important design rule)
+The web UI does not call the calculator or the graph yet. No model, retrieval, auth,
+or persisted application data exists.
+
+---
+
+## 2. Responsibility split
 
 | Component | Decides | Must never |
 |---|---|---|
-| **Claude** (LLM) | How to interpret language; which *permitted* action to propose next | Hold credentials, choose the user identity, execute tools directly, change its own permissions |
-| **n8n** | Sequencing, retries, timeouts, routing between steps | Hold user data at rest by default; reach the database directly; log full conversations by default |
-| **FastAPI** | Who the user is, what they may do, whether consent exists, whether a request is in scope, what tools run | Trust a user ID that came from the client, the LLM, or n8n |
-| **Python tool functions** | Exact, deterministic answers (cash flow, loan payment) | Depend on an LLM for arithmetic |
+| **Orchestrator** (LangGraph node) | Which worker, if any, is relevant; when to clarify, finish, or stop | Dispatch every worker by default; exceed application limits |
+| **Workers** (LangGraph nodes) | Structured proposals in their own contract | Execute tools, write data, call other workers, or set their own identity |
+| **Tool gateway** (`agents/tool_gateway.py`) | Whether a proposed tool call runs | Trust a role name, argument, or user ID that came from a model |
+| **FastAPI** | Who the user is; consent; what is persisted | Take identity from the request body or the model |
+| **Tool functions** (`app/tools/`) | Exact arithmetic | Import FastAPI, the DB, or a model client |
 
-An LLM *proposes*; the backend *disposes*. Every tool call is re-authorized by FastAPI
-using the authenticated session, regardless of who asked for it.
-
----
-
-## 2. Implemented (Phase 1)
-
-### Frontend — `apps/web`
-- Next.js 16.4 App Router, React 19.3, TypeScript, Tailwind CSS 4, ESLint.
-- Cache Components + Partial Prefetching enabled (framework default). The dashboard is a
-  static shell; the API status streams in per request inside `<Suspense>`.
-- Design tokens in `src/app/globals.css` using shadcn/ui variable names.
-- `src/lib/brand.ts` — product/assistant naming (single source).
-- `src/lib/demo-fixtures.ts` — **fictional** dashboard data, explicitly labeled.
-- `src/lib/api.ts` — server-only API client; `API_BASE_URL` never reaches the browser.
-- `src/components/app-shell.tsx` — responsive navigation (sidebar ≥1024px, scrolling top
-  nav below); unbuilt sections shown as disabled "Soon" items, not links.
-
-### Backend — `services/api`
-- FastAPI app factory (`app/main.py`), CORS restricted to configured origins, OpenAPI
-  docs only when `ENVIRONMENT=development`.
-- Settings from environment via pydantic-settings (`app/core/config.py`).
-- SQLAlchemy 2.1 engine/session with `pool_pre_ping` and connect timeout
-  (`app/db/session.py`); declarative base with a constraint naming convention
-  (`app/db/base.py`).
-- Alembic configured to read `DATABASE_URL` from settings; no revisions yet.
-- `GET /health` (liveness) and `GET /health/ready` (readiness; 503 when DB unreachable,
-  without leaking error details).
-
-### Infrastructure
-- `infra/docker-compose.yml` — PostgreSQL 18 on host port 5433 (unverified locally:
-  Docker isn't installed on the primary dev machine).
-- `infra/postgres/create_dev_db.sql` — role/database for a native PostgreSQL install.
+Workers propose; application code validates and executes. Prompts may restate rules,
+but code enforces them (D-013).
 
 ---
 
-## 3. Proposed: the six agent functions
+## 3. Graph state and role contracts
 
-The six functions from the research proposal are **capabilities**, not necessarily six
-LLM instances. Most begin as deterministic code; an LLM is added only where language
-understanding is genuinely required.
+All contracts are in `services/api/app/agents/contracts.py`. Every contract forbids
+unknown fields and is immutable; an invalid worker result is rejected, never repaired.
 
-| Function | Initial implementation | LLM role | Key guardrail |
+### Graph state (`GraphState`)
+
+| Key | Written by | Reducer | Purpose |
 |---|---|---|---|
-| A. Learner profile | CRUD service + DB tables | None initially | Student can view/correct/export/delete; consent-gated fields |
-| B. Learning planner | Rule-based gap → lesson selection | Later: explain *why* a lesson | Only lessons from the approved library |
-| C. Decision support | Python calculators + structured output | Extract scenario values, explain trade-offs | Never decides; asks for missing values instead of guessing |
-| D. Behavioral support | Policy table: (state → allowed prompt types incl. "none") | Phrase reflective questions | Frequency caps; opt-out respected; "no intervention" always valid |
-| E. Resource navigation | Search over `approved_resources` | Match need → resource category | Returns only stored, verified listings; never invents eligibility |
-| F. Safety & escalation | Deterministic classifiers/rules in code, run *before and after* any LLM call | Optional secondary check only | Code rules win; never overridden by agent vote |
+| `request` | caller | overwrite | `StudentRequest` (message, intent*, extracted budget inputs) |
+| `session` | application | overwrite | `SessionContext`: consent scopes and `ExecutionLimits`. Read-only to workers |
+| `decisions` | orchestrator | append | `OrchestratorDecision` per visit |
+| `worker_results` | workers | append | Discriminated union of the six worker contracts |
+| `worker_dispatches` | orchestrator | overwrite | Counter checked against `max_worker_dispatches` |
+| `pending_tool_request` | decision support | overwrite | At most one `ToolRequest` awaiting the gateway |
+| `tool_results` | tool gateway | append | `ToolResult` with outcome, output, rejected field names |
+| `response` | finalize | overwrite | `StudentResponse` with status, message, calculation, workers activated |
+| `trace` | every node | append | `TraceEvent`: node, action, executor, tool, outcome, duration, model/prompt IDs |
 
-### First workflow (Phase 2 target)
+\* `intent` is pre-labelled in Milestone 1. From Week 2 the orchestrator infers it.
 
-> "I have $500, rent is $350, and I want to buy something for $200. What would my
-> remaining balance be?"
+### The seven roles
 
-```
-POST /chat/messages
-  → authenticate session → load consent
-  → safety pre-check (code)             : in scope? prohibited action requested?
-  → extract inputs                       : Phase 2 = structured form/regex; Phase 3 = Claude
-  → missing value? → ask (reverse prompt), stop
-  → calculate_cash_flow(500, [350, 200]) : Python → remaining = -50
-  → build structured result              : shortfall $50 under stated assumptions
-  → offer alternatives                   : e.g., purchase after next income; smaller amount
-  → safety post-check (code)             : no "you should/shouldn't buy" language
-  → persist message + tool_call audit row
-```
+| # | Role | Output contract | Contract-level guarantees | Tools | Status |
+|---|---|---|---|---|---|
+| 0 | Orchestrator | `OrchestratorDecision` | dispatch/clarify/finish/stop; ≤2 workers; cannot dispatch itself; stop needs a reason | — | Deterministic stub |
+| 1 | Learner profile | `LearnerProfileProposal` | Only listed `ProfileField`s; `demonstrated_skill` needs an assessment `evidence_ref`; always needs student confirmation | — | Contract only |
+| 2 | Learning planning | `LearningPlanSelection` | Activity ID pattern; selection must state its basis | — | Contract only |
+| 3 | Decision support | `DecisionSupportResult` | Tool numbers kept separate from prose; "explained" requires a calculated result; missing inputs named; `decision_owner` is always `student` | `budget_calculator` | Deterministic stub |
+| 4 | Behavioral support | `BehavioralSupportProposal` | `none` is valid; always opt-in | — | Contract only |
+| 5 | Resource navigation | `ResourceNavigationResult` | ≤5 listings with source URL; non-fixture listings need a verification date | — | Contract only |
+| 6 | Safety & escalation | `SafetyReview` | Structured findings; a pass is not proof of correctness; cannot lift application restrictions | — | Deterministic stub |
 
-The system explains a $50 shortfall under the stated assumptions. It never authorizes or
-blocks the purchase.
+`ROLE_SPECS` records each role's allowlist, write permission (only learner profile may
+*propose* persistent writes), and status. Tests assert that the registry is accurate.
 
 ---
 
-## 4. Proposed: data model
+## 4. Application-enforced controls
 
-PostgreSQL, UUID primary keys, `created_at`/`updated_at` on all tables, explicit foreign
-keys with deliberate `ON DELETE` behavior.
-
-| Table | Purpose | Notes |
+| Control | Where | Status |
 |---|---|---|
-| `users` | Account identity | No financial data. `research_condition_id` FK (nullable). |
-| `learner_profiles` | Competencies, goals, preferences | 1:1 user; student-editable; JSONB for competency map |
-| `consent_records` | Granular, append-only consent events | `scope`, `granted`, `version`, `recorded_at`; latest row wins; never updated in place |
-| `chat_rooms` | Conversation spaces | `room_type` enum controls allowed tools |
-| `messages` | Chat messages | Content retention-limited; redaction flag; index `(room_id, created_at)` |
-| `educational_lessons` | Approved lesson library | Versioned; `reviewed_by`, `source_refs` |
-| `learning_progress` | Per-user lesson state | Unique `(user_id, lesson_id)` |
-| `agent_runs` | One row per workflow execution | `prompt_version_id`, model, latency, token counts, outcome — **no raw prompt by default** |
-| `tool_calls` | Audit of each tool execution | Tool name, validated input hash/summary, output summary, authz decision, duration |
-| `feedback` | Student helpfulness ratings | Linked to message or run |
-| `prompt_versions` | Versioned prompts | `status`: draft → evaluated → approved → active → retired; `approved_by` |
-| `approved_resources` | Verified campus/community resources | `verified_at`, `verified_by`, `source_url`, `expires_at` |
-| `research_conditions` | Study arms (feature flags per arm) | Added only after research-team approval |
-| `audit_events` | Security-relevant events | Logins, consent changes, exports, deletions |
-
-**Access control:** every query for user-owned data filters by the session user in the
-service layer. Row-Level Security in PostgreSQL is a candidate second layer (decision
-pending).
-
-**Retention:** message content gets a retention window (to be set with the research
-team); `agent_runs` keep metrics but not content; exports and deletions are audited.
+| Tool allowlist per role | `tool_gateway.execute_tool_request` + `ROLE_SPECS` | Implemented |
+| Consent scope per tool | `ToolSpec.required_consent` vs. `SessionContext` | Implemented (no consent-scoped tool exists yet) |
+| Argument validation | Same `BudgetInput` model as the API | Implemented |
+| Tool-call budget | `ExecutionLimits.max_tool_calls`, every attempt counts | Implemented |
+| Worker-dispatch budget | Checked in the orchestrator node after it decides | Implemented |
+| Graph step limit | LangGraph `recursion_limit` → `GraphRecursionError` → error response | Implemented |
+| Errors without values | Gateway returns field names only; exception text is dropped | Implemented |
+| Workers cannot route to workers | Graph structure; asserted by test | Implemented |
+| Authentication and ownership | FastAPI dependency | Proposed (D-021) |
+| Persistent-write restrictions | Service layer | Proposed |
+| Intervention-frequency limits | Service layer | Proposed |
+| Timeouts and bounded retries | Tool gateway / model adapter | Proposed (needed with network calls) |
+| Pause/resume (`interrupt` + checkpointer) | LangGraph | Proposed (Week 2) |
 
 ---
 
-## 5. Proposed: API surface
+## 5. Tools and API
 
-All endpoints except `/health*` require authentication. Resource-level authorization is
-enforced in the service layer.
+| Endpoint | Status |
+|---|---|
+| `GET /health`, `GET /health/ready` | Implemented |
+| `POST /tools/budget` | Implemented. Stateless and unauthenticated until auth exists (D-021) |
+| `POST /chat/messages`, `/profile`, `/consents`, `/resources`, `/learning/*` | Proposed |
 
-```
-GET    /health                 ✅ implemented
-GET    /health/ready           ✅ implemented
-GET    /profile                PATCH /profile
-GET    /chat/rooms             POST  /chat/rooms
-POST   /chat/messages
-GET    /learning/progress      POST  /learning/feedback
-POST   /tools/cash-flow        POST  /tools/budget-comparison
-GET    /resources
-GET    /consents               POST  /consents
-```
+`calculate_budget(income_cents, expense_cents)`: plain `int` cents only (no float, bool,
+Decimal, or str), 0 to 100,000,000 per amount, at most 50 expenses. Returns income, total
+expenses, signed remaining, shortfall, and `surplus`/`exact`/`shortfall` (D-018).
 
-### Authentication (open decision)
-- **Production/research:** institutional SSO (OIDC/SAML) — requires university IT.
-- **Local development:** a dev-only login that issues a *real signed session* for a seeded
-  fictional user and is compiled out / refused unless `ENVIRONMENT=development`. It goes
-  through the same auth dependency as real login, so authorization code is exercised.
+`calculate_cash_flow` (Decimal dollars, from the previous session) has no endpoint;
+whether it merges into the budget calculator is open (D-018).
 
 ---
 
-## 6. Proposed: tools and MCP
+## 6. Proposed: models, retrieval, data
 
-Tools are plain, typed Python functions in a service layer. Two thin adapters expose them:
-the REST API (`/tools/*`) and, later, an MCP server. **Both adapters call the same
-authorization check**, so permissions live in exactly one place.
+**Models.** One small adapter interface (`generate_structured(contract, messages) →
+validated contract + usage`), so provider code stays in one module. OpenRouter or a
+direct provider; verify tool calling and structured output for the chosen model before
+use. Automated tests use a fake adapter, and real-model runs are a separate, labelled
+mode (D-020).
 
-Initial tool set: `calculate_cash_flow`, `compare_budget_scenarios`,
-`calculate_loan_payment`, `retrieve_learning_progress`, `search_approved_resources`.
+**Retrieval (Week 3).** Small reviewed budgeting and cash-flow collection → passages with
+source URL, title, retrieval date, and section → one documented embedding model →
+pgvector. The retrieval tool returns passages with source IDs as *data* and reports
+insufficient evidence explicitly. Generated claims cite passage IDs. Citation presence is
+not treated as proof of support.
 
-Each tool has: description, Pydantic input/output models, input validation, per-user
-authorization, typed errors, and an audit record. No tool runs arbitrary SQL or code.
-
----
-
-## 7. Proposed: research-condition isolation
-
-Three conditions: (1) conventional digital education, (2) AI-personalized education
-without proactive support, (3) agentic education with opt-in decision support and
-resource navigation.
-
-- A user's condition is assigned server-side and stored; the client never chooses it.
-- Feature access is checked server-side per condition (e.g., `/tools/*` and proactive
-  prompts return 403 outside condition 3), not just hidden in the UI.
-- Analytics queries are condition-scoped; logs carry the condition ID.
-- Not built until the research team approves procedures (see `RESEARCH_BOUNDARIES.md`).
+**Data.** PostgreSQL with UUID keys and explicit foreign keys. Three separate areas:
+application records (users, consent events, messages, agent runs, tool-call audit),
+learner progress (profile, assessment results, lesson progress), and retrieved documents
+(sources, passages, embeddings). Consent records are append-only. Agent runs store
+metrics and IDs, not raw prompts by default. Every user-owned query filters by the
+session user; Postgres Row-Level Security is a candidate second layer.
 
 ---
 
-## 8. Proposed: advanced experiments (Phase 5)
+## 7. Evaluation and observability
 
-- **Chat rooms** with per-room tool allow-lists.
-- **Multi-agent consensus** evaluated against a single-agent baseline before any default
-  use. Agreement ≠ correctness; safety checks run independently of any vote.
-- **Prompt lifecycle:** propose → store as new version → eval + regression → compare →
-  human approval → deploy → rollback. No automated changes to live prompts, safety
-  constraints, or tool permissions.
-- **Reverse prompting:** ask a clarifying question when a required value is missing.
+Engineering evaluations measure system behavior, never student outcomes.
+
+| Area | Status |
+|---|---|
+| Calculator correctness | **Implemented** (pytest, 40 unit + 19 API tests) |
+| Worker contract validity | **Implemented** (contract tests) |
+| Routing / inappropriate activation (deterministic) | **Implemented** (12 dev scenarios check exact worker lists) |
+| Missing-input clarification (deterministic) | **Implemented** |
+| Tool failure and stopping (deterministic) | **Implemented** |
+| Structured traces (deterministic fields) | **Implemented** (no model, token, or cost data yet) |
+| Orchestrator routing with a real model | Pending: no model connected |
+| Retrieval relevance; explanation support by evidence | Pending: no retrieval |
+| Consent and data access with stored data | Pending: no stored data or auth |
+| Resource referral and no-intervention choices | Pending: roles are contract only |
+| End-to-end completion, latency, tokens, cost (model) | Pending |
+| Held-out evaluation split | Pending: must be written separately from dev cases |
+| Single-agent baseline | Pending: same tools and content, for comparison |
+| Langfuse traces; Ragas metrics | Pending: introduced with the model and RAG integrations |
+
+**Pending items are not passing tests.** They have no implementation yet.
+
+---
+
+## 8. Research-condition isolation (proposed)
+
+Conditions are assigned server-side and never chosen by the client. Feature access is
+checked server-side per condition, and logs carry the condition ID. Nothing is built until
+the research team approves procedures (`RESEARCH_BOUNDARIES.md`).
+
+---
+
+## 9. Frontend
+
+The Next.js preview (Phase 1) is unchanged: six student screens, `/project`, and
+`/how-it-works`, all scripted with fictional data. **Known conflict:** `/project` and
+`/how-it-works` still describe n8n and "six agent functions". They should be updated or
+replaced when the minimal real interface is built (Week 4).

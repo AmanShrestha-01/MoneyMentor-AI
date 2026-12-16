@@ -3,13 +3,18 @@ PYTHON ?= python3.12
 API := services/api
 WEB := apps/web
 
-.PHONY: setup api-setup web-setup db-up db-down migrate api web check api-check web-check
+.PHONY: setup api-setup api-lock web-setup db-up db-down migrate api web eval check api-check web-check
 
 setup: api-setup web-setup ## Install all dependencies
 
-api-setup:
-	cd $(API) && $(PYTHON) -m venv .venv && .venv/bin/pip install -e ".[dev]"
+api-setup: ## Install exact locked versions (pylock.toml), then this project without deps
+	cd $(API) && $(PYTHON) -m venv .venv && .venv/bin/pip install -r pylock.toml \
+		&& .venv/bin/pip install --no-deps -e .
 	@test -f $(API)/.env || cp $(API)/.env.example $(API)/.env
+
+api-lock: ## Re-lock third-party deps after editing pyproject.toml (D-022)
+	cd $(API) && .venv/bin/python -c "import tomllib; p = tomllib.load(open('pyproject.toml', 'rb'))['project']; print('\n'.join(p['dependencies'] + p['optional-dependencies']['dev']))" \
+		| .venv/bin/pip lock -r /dev/stdin -o pylock.toml
 
 web-setup:
 	cd $(WEB) && npm install
@@ -29,6 +34,9 @@ api: ## Run FastAPI on :8000 with auto-reload
 
 web: ## Run Next.js on :3000
 	cd $(WEB) && npm run dev
+
+eval: ## Run the scenario dataset through the deterministic demo graph (no model calls)
+	cd $(API) && .venv/bin/python -m app.evals.runner
 
 check: api-check web-check ## Run every automated check
 
