@@ -211,7 +211,11 @@ called. The chat walkthrough still uses the TypeScript cash-flow preview calcula
 - **3D and motion are CSS only.** `<Tilt>` and `<OrbHero>` turn the pointer position into
   CSS custom properties, and the stylesheet applies `perspective` transforms, a glare, and
   parallax. Nothing re-renders on pointer move. `prefers-reduced-motion` turns all motion
-  off. No new dependencies (D-024).
+  off. No animation or 3D library (D-024); icons from `lucide-react` (D-026).
+- **Finance-first home:** the balance sits on a deep-emerald surface with a self-drawing
+  balance chart; spending by category shows as a donut. Both are built from fictional
+  fixtures by pure helpers in `lib/finance-visuals.ts` (tested: categories add up to the
+  month, and the curve ends exactly at income minus spending).
 - **Crew labels** (`apps/web/src/lib/crew.ts`): display names for the seven roles (Luffy =
   orchestrator, Nami = decision support, Chopper = safety, Robin, Zoro, Usopp, Sanji).
   Code, logs, and evals keep the functional `Role` values (D-025). `crew.test.ts` parses

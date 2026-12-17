@@ -263,6 +263,13 @@ el.style.setProperty("--rx", `${(0.5 - y) * 2 * max}deg`);
 @media (prefers-reduced-motion: reduce) { .tilt { transform: none; } }
 ```
 
+Two more tricks from the second pass. **Count-up without JavaScript:** register an integer
+with `@property --n { syntax: "<integer>" }`, animate it `from { --n: 0 }`, and print it
+with `counter-reset: n var(--n)` plus `content: counter(n)`. The real value sits in a
+screen-reader-only span. **Safe resting states:** every animation starts from a hidden
+state (`animation-fill-mode: backwards`), so when reduced motion removes the animation the
+element is simply shown, never stuck invisible.
+
 **Own this.** The accessibility rules: motion is decoration only, reduced-motion turns it
 off, decorative elements are `aria-hidden`, and text contrast is checked on the real
 background.

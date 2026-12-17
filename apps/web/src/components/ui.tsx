@@ -36,7 +36,7 @@ export function PageHeader({
 }) {
   return (
     <header className="rise flex items-start gap-4 sm:gap-5">
-      <span aria-hidden="true" className={`orb bob size-14 sm:size-16 ${orb}`}>
+      <span aria-hidden="true" className={`icon-tile bob size-14 rounded-[1.25rem] sm:size-16 ${orb}`}>
         {icon}
       </span>
       <div className="flex min-w-0 flex-col gap-1.5 pt-1">

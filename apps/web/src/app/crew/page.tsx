@@ -10,8 +10,7 @@ export default function CrewPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Meet the crew" icon={<CrewIcon className="size-7" />}>
-        You talk to {brand.assistantName}. Behind {brand.assistantName}, seven specialists each do one job — and none of
-        them can move money, apply for anything, or decide for you.
+        Seven specialists work behind {brand.assistantName}. None of them can move money, apply for anything, or decide for you.
       </PageHeader>
       <CrewBoard />
       <Note>

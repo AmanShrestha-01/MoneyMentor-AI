@@ -10,8 +10,7 @@ export default function HowItWorksPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={`How ${brand.assistantName} works`} orb="orb-teal" icon={<RouteIcon className="size-7" />}>
-        Follow one student question through the system, step by step. The AI proposes; the backend decides; tested
-        code does the math.
+        One question, followed step by step. The AI proposes; the backend decides; tested code does the math.
       </PageHeader>
       <Note tone="notice">
         <strong className="font-semibold">Design preview.</strong> This shows the planned system for Sprints 1–3. None

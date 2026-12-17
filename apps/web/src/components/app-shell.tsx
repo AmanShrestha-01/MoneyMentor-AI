@@ -24,6 +24,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <span />
         <span />
         <span />
+        <span />
       </div>
 
       <a

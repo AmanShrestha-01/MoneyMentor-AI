@@ -23,11 +23,14 @@ applies for financial products, or makes decisions for students. See
 
 ## What it looks like
 
-![MoneyMentor home screen: glass cards, floating dock, glossy 3D orbs around "Milo", a monthly budget card, and learning-progress rings](docs/images/glass-home.png)
+![MoneyMentor home screen: an emerald balance card with a chart, a floating 3D budget card with coins, quick actions, a spending donut, and learning progress](docs/images/glass-home.png)
 
-The web app uses a light glass style: frosted cards, a floating dock, and glossy orbs. Cards
-tilt in 3D toward the pointer, and the hero orbs drift in parallax. All of it is CSS, with no
-3D library, and it switches off for anyone who has reduced motion turned on.
+The web app reads like a student finance app: the month's balance sits on a deep-emerald
+glass card with a chart that draws itself, spending shows as a donut, and a floating 3D
+budget card is circled by spinning coins. Cards are frosted glass and tilt toward the
+pointer. All motion and 3D is plain CSS (no 3D library), icons come from
+[lucide](https://lucide.dev), and everything stops moving for anyone with reduced motion
+turned on. Every amount shown is fictional.
 
 | Screen | Route | What a student can do |
 |---|---|---|
@@ -66,7 +69,7 @@ None of them can move money, apply for anything, or decide for a student.
 
 | Layer | Technology |
 |---|---|
-| Frontend | Next.js 16.4 (App Router, Cache Components), React 19.3, TypeScript 5.9, Tailwind CSS 4.3; Inter and Caveat via `next/font`; glass and 3D effects in plain CSS (D-024) |
+| Frontend | Next.js 16.4 (App Router, Cache Components), React 19.3, TypeScript 5.9, Tailwind CSS 4.3; Inter and Caveat via `next/font`; glass and 3D effects in plain CSS (D-024); lucide-react icons (D-026) |
 | Backend | Python 3.12, FastAPI 0.162, Pydantic 2.14, Uvicorn 0.54 |
 | Orchestration | LangGraph 1.3 (deterministic demo graph; no model yet) |
 | Database | PostgreSQL 18, SQLAlchemy 2.1, Alembic 1.20, psycopg 3.3 |
