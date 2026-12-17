@@ -7,7 +7,8 @@ Status: **Accepted**, **Provisional** (revisit soon), or **Open** (needs input).
 
 ## Requirements baseline
 
-### Confirmed (from the research proposal and project brief)
+### Faculty-stated (from the research proposal, as recorded in earlier sessions)
+*Re-verify against the proposal text: it was not available on 2026-12-16 (D-023).*
 - Bounded educational/behavioral support system; not an autonomous financial adviser.
 - Never: account access, transactions, product applications, lending/investment decisions,
   professional financial/legal/tax advice.
@@ -15,11 +16,18 @@ Status: **Accepted**, **Provisional** (revisit soon), or **Open** (needs input).
   resource navigation, safety & escalation.
 - Student control: consent before sensitive context; inspect/correct/export/delete data;
   "no intervention" is valid.
-- Stack: Next.js + TypeScript + Tailwind; FastAPI + Pydantic + SQLAlchemy + Alembic;
-  PostgreSQL; Claude primary, Gemini optional; n8n; MCP; pytest; Playwright.
 - Three research conditions must be supportable without cross-contamination.
 - Alignment targets: NIST AI RMF 1.0 and NIST AI 600-1 (Generative AI Profile).
+
+### Project rules (ours)
 - Fictional data only during development; no assumed IRB or institutional approval.
+
+### Selected implementation approach (ours, not the proposal's): see D-017 to D-022
+- Next.js + TypeScript + Tailwind; FastAPI + Pydantic + SQLAlchemy + Alembic; PostgreSQL
+  (+ pgvector, Supabase candidate); LangGraph; API-hosted models behind an adapter; pytest.
+- *Superseded 2026-12-16:* an earlier list recorded "Claude primary, Gemini optional; n8n;
+  MCP; Playwright" as confirmed requirements. They were stack choices, not proposal
+  requirements. n8n is dropped (D-017). MCP and Playwright are not planned for Month 1.
 
 ### Assumptions (please confirm or correct)
 - A1. Repository root is this `MoneyMentor/` directory (not a nested `claricents-ai/`).
@@ -49,7 +57,7 @@ assistant unnamed. **Decision (confirmed by project lead, 2026-10-28):** product
 3.12 is installed; `uv` is not. **Decision:** Python 3.12, standard `venv`, dependencies in
 `pyproject.toml` with bounded version ranges. **Alternatives:** uv (faster, lockfile) —
 reasonable future upgrade; Poetry — heavier. **Consequence:** No lockfile yet;
-reproducibility relies on version ranges. Revisit when CI is added.
+reproducibility relies on version ranges. Revisit when CI is added. *(Lockfile added: D-022.)*
 
 ## D-004 psycopg 3 driver — Accepted
 Modern, maintained PostgreSQL driver supported by SQLAlchemy 2.x (`postgresql+psycopg://`).
@@ -97,6 +105,22 @@ dependency; needs `allowImportingTsExtensions`). **Consequence:** two implementa
 until Sprint 2, when the Python tool becomes authoritative and the UI calls the API. Both
 must keep the `500 − 350 − 200 = −50` reference test.
 
+## D-016 Cash-flow tool contract: exact cents, strict inputs — Accepted
+**Context:** The Python `calculate_cash_flow` becomes the authoritative calculation (D-015).
+**Decision:** Pure standard-library function in `app/tools/cash_flow.py`. Inputs are
+keyword-only and must be `Decimal` or `int`; arithmetic is done in integer cents. Rejected
+with `InvalidAmountError(field, reason)`: floats, bools, strings, `None`, NaN/infinity,
+negatives, more than two decimal places, and amounts above `MAX_AMOUNT` ($1,000,000, a
+sanity ceiling for typos). Result is an immutable `CashFlowResult(remaining, status)` with
+`remaining` always at two decimal places. Error messages name the field, never the value.
+**Alternatives:** accept floats and convert (rejected: `0.1` is already inexact before
+conversion); round sub-cent input (rejected: silently changes the student's number —
+"ask, don't guess"); Pydantic models inside the tool (rejected: keeps the tool free of
+framework dependencies; Pydantic belongs in the API adapter). **Consequences:** callers
+must convert at their boundary — Pydantic parses JSON numbers to `Decimal` exactly. The
+TypeScript preview is more lenient (rounds sub-cent input, no ceiling); the two agree on
+all valid cent amounts, including the reference test.
+
 ## D-012 httpx2 for the test client — Accepted
 Starlette 1.10 deprecates `httpx` for `TestClient` in favor of `httpx2` (pydantic org,
 same author). Dev-only dependency.
@@ -105,11 +129,111 @@ same author). Dev-only dependency.
 Scope/prohibited-action checks are code with tests, run before and after any LLM call.
 Prompts may restate rules, but prompts are not the enforcement mechanism.
 
-## D-014 n8n's role — Open
+## D-014 n8n's role — Superseded by D-017
 n8n is in the brief for orchestration. Concern: it adds a second runtime that must not
 hold user data or bypass the API. Proposal: Phase 2 runs in-process (no LLM needed);
 Phase 3 introduces n8n behind the API and compares it to in-process orchestration on
 reliability, latency, and debuggability before committing.
+
+## D-017 LangGraph as the only orchestrator; seven roles as configurations — Accepted
+**Context:** The 2026-12-16 project direction selects an orchestrator-and-workers design
+with seven logical roles. **Decision:** LangGraph 1.3 (`StateGraph`), running in-process
+inside the FastAPI backend. Roles are contracts plus allowlists (`ROLE_SPECS`), not
+separate services, and may share one model. The orchestrator dispatches at most two
+workers per decision; workers return only to the orchestrator or the tool gateway. LangChain
+components are used only where they serve a clear purpose (`langchain-core` is installed
+transitively; we do not import it). **Alternatives:** n8n (a second runtime that would hold
+state outside the policy enforcement point); a hand-written loop (simpler, but we would
+rebuild checkpointing, interrupts, and graph inspection). **Consequences:** n8n is dropped.
+Graph state uses a `TypedDict` with Pydantic values (the docs prefer TypedDict for speed;
+values are validated at contract boundaries). "Seven agents" means seven contracts and
+does not imply seven independently autonomous processes.
+
+## D-018 Integer-cents budget calculator alongside `cash_flow` — Provisional
+**Context:** The milestone specifies an integer-cents budget calculation (income minus a
+list of expenses). The existing, uncommitted `calculate_cash_flow` takes Decimal dollars
+with a fixed three-field shape. **Decision:** New `calculate_budget(income_cents,
+expense_cents)` that accepts only plain `int` (float, bool, Decimal, and str are rejected,
+and nothing is parsed or rounded), 0 to 100,000,000 per amount, at most 50 expenses. Same
+error style as D-016 (field name, never the value). `cash_flow.py` is left untouched.
+**Alternatives:** reshape `cash_flow` (rejected for now: it is uncommitted user work); accept
+Decimal dollars (rejected: integer cents are simpler for models to produce and for JSON).
+**Open:** merge `cash_flow` into the budget calculator, or delete it, once the UI moves
+to the API.
+
+## D-019 Workers propose; a tool gateway executes — Accepted
+**Decision:** Only `agents/tool_gateway.py` runs tools. Checks happen in a fixed order:
+known tool → role allowlist → consent scopes → call budget (every attempt counts) →
+Pydantic validation (the same `BudgetInput` the API uses) → run. Failures become typed
+outcomes with field names only. `ToolRequest.requested_by` is set by the node wrapper, not
+taken from model output. **Consequence:** adding a tool means adding a `ToolSpec` and an
+allowlist entry, each with a test.
+
+## D-020 Deterministic stand-ins before models; no billable calls in tests — Accepted
+**Decision:** Milestone 1's graph uses fixed rules for the orchestrator, decision support,
+and safety review, and is labelled an infrastructure demonstration everywhere (code,
+responses, docs). Scenario `intent` is pre-labelled until Week 2. Automated tests will use
+a fake model adapter; real-model runs will be opt-in and reported separately.
+**Consequence:** routing tests prove the plumbing and the limits, not model quality.
+
+## D-021 `POST /tools/budget` is unauthenticated for now — Provisional
+**Context:** No authentication exists yet. The endpoint is stateless, takes only
+hypothetical numbers, and stores and logs nothing, so there is no identity to check or data
+to protect. **Decision:** Ship it unauthenticated in development. Unknown fields (e.g.
+`user_id`) are rejected. **Revisit:** it gets the auth dependency as soon as one exists,
+like every non-health endpoint.
+
+## D-022 Lockfile with `pip lock` (PEP 751) — Provisional
+**Context:** D-003 left us without a lockfile; `uv` and `pip-tools` aren't installed, and
+pip 26 has an experimental `pip lock`. **Decision:** `services/api/pylock.toml` locks the
+*third-party* dependencies (runtime + dev) read from `pyproject.toml` (`make api-lock`).
+Setup installs the lock, then the project with `--no-deps`. Locking the project directory
+itself fails hash verification. **Limits:** experimental pip feature; the lock is valid for
+Python 3.12 on the platform that generated it (macOS arm64). **Alternative:** `uv lock`
+(cross-platform, faster, mature), which needs a new tool installed. Revisit when CI is added.
+**Verified:** a fresh venv built from the lock passes the full test suite.
+
+## D-023 Proposal not available during the re-baseline — Open
+The 2026-12-16 direction asked for the proposal to be read first; no copy was in the
+conversation or repository. Faculty-stated goals are carried over from earlier records and
+marked for re-verification (`PROJECT_BRIEF.md` §1). **Action:** add the proposal (or the
+relevant excerpts) to the repo or the next session, and reconcile.
+
+## D-024 Glass UI with CSS-only 3D — Provisional
+**Context:** the student asked for a glass interface with 3D, hover effects, and more
+visuals, in a simple, student-friendly style (references: a glass portfolio site, Bloom,
+Robinhood). **Decision:** rebuild the preview on the existing stack. Glass comes from
+`backdrop-filter`, orbs from radial gradients, tilt and parallax from `perspective`
+transforms driven by CSS custom properties set in pointer handlers. Fonts: Inter, plus
+Caveat for the assistant's name only, via `next/font`. **Alternatives:** Three.js / React
+Three Fiber (real 3D, but a large dependency and GPU cost for decoration), Framer Motion
+(nicer springs, but another dependency). Either can be revisited if a feature needs it.
+The second pass (same day) added a deep-emerald "money" surface, spinning CSS coins with a
+stacked edge, a floating budget card, self-drawing SVG charts, and count-up numbers via an
+animated `@property` integer, still without a 3D or animation library. Icons: D-026.
+**Guardrails:** motion is decoration only and stops under `prefers-reduced-motion`; text
+colors meet WCAG AA (the design's `#16a34a` button green fails with white text, so
+buttons use `#15803d`); raw hex lives only in `globals.css` tokens.
+
+## D-025 Crew names are display labels for the seven roles — Provisional
+**Context:** the student named the orchestrator Luffy and the workers Zoro, Sanji, Nami,
+Usopp, Robin, and Chopper. **Decision:** the names appear in the UI only
+(`apps/web/src/lib/crew.ts`); the backend `Role` enum and everything that logs or tests
+behavior keep functional names. Mapping: Luffy = orchestrator, Nami = decision support,
+Chopper = safety and escalation, Robin = learning planning, Zoro = learner profile,
+Usopp = behavioral support, Sanji = resource navigation. Students talk to Milo; the crew
+works behind Milo. Names only: no character artwork or logos. **To confirm:** the mapping,
+and whether students should address Milo or Luffy. A frontend test keeps the labels in
+step with `contracts.py`.
+
+## D-026 lucide-react for icons — Accepted
+**Context:** the student asked for "real icons" in the second glass pass. Hand-drawn SVG
+paths looked inconsistent next to the richer design. **Decision:** add `lucide-react`
+(ISC license, tree-shaken per icon, no runtime config). All icons go through
+`apps/web/src/components/icons.tsx`, which renames them and forces `aria-hidden`, so pages
+never import the library directly and a future swap touches one file. **Alternatives:**
+Heroicons (smaller set, fewer finance glyphs), Phosphor (larger, heavier), keeping our own
+SVGs (inconsistent stroke and optical size).
 
 ---
 
@@ -120,3 +244,5 @@ reliability, latency, and debuggability before committing.
 4. Who verifies and maintains `approved_resources` listings, and how often?
 5. Which campus resources (financial aid, basic needs, counseling) can be listed, and
    with whose permission?
+6. Is a model provider with acceptable data-retention terms available through the
+   university (relevant before any non-fictional data, never in Month 1)?

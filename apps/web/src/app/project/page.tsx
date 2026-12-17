@@ -10,17 +10,19 @@ export const metadata: Metadata = { title: "About this project" };
 const report = {
   preparedFor: "Dr. Md Rahman",
   preparedBy: "Aman Shrestha",
-  updated: "October 28, 2026",
+  updated: "December 16, 2026",
 };
 
 const built = [
-  "Next.js 16 student web app — responsive, keyboard-accessible, six screens",
+  "Next.js 16 student web app — glass interface, responsive, keyboard-accessible, seven screens",
   "FastAPI backend with liveness and readiness health checks",
   "PostgreSQL 18 connection and Alembic migrations, verified against a live database",
+  "Budget tool in exact integer cents, exposed as POST /tools/budget, with input validation",
+  "Typed contracts for all seven agent roles and a deterministic LangGraph demo (no AI model)",
   "Cash-flow and student-loan calculators with unit tests (500 − 350 − 200 = −50)",
-  "Automated checks: linting, type checking, backend and frontend tests, production build",
+  "Automated checks: linting, type checking, backend and frontend tests, production build, 12-case scenario eval",
   "Documentation: architecture, roadmap, decision log, research boundaries, learning notes",
-];
+]
 
 const prototypeOnly = [
   `${brand.assistantName} chat is a scripted walkthrough — no AI model is connected yet`,
@@ -28,6 +30,7 @@ const prototypeOnly = [
   "Privacy settings work on screen but reset on reload",
   "Campus resources are placeholders awaiting verification",
   "No login yet — accounts and authorization are Sprint 1",
+  "Next.js needs an upgrade past a published security advisory (planned)",
 ];
 
 const pathway = [
@@ -79,19 +82,19 @@ const questions = [
 ];
 
 const stack = {
-  "In use": ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "FastAPI", "Python 3.12", "SQLAlchemy 2.1", "Alembic", "PostgreSQL 18", "pytest"],
+  "In use": ["Next.js 16", "React 19", "TypeScript", "Tailwind CSS 4", "FastAPI", "Python 3.12", "Pydantic 2", "LangGraph", "SQLAlchemy 2.1", "Alembic", "PostgreSQL 18", "pytest"],
   Planned: ["Claude", "n8n", "MCP", "Promptfoo", "Langfuse", "pgvector"],
 };
 
 const statusStyle: Record<string, string> = {
-  Done: "bg-primary-soft text-[#0f5c55]",
+  Done: "bg-primary-soft text-primary-ink",
   Next: "bg-accent text-accent-foreground",
   Planned: "bg-muted text-muted-foreground",
 };
 
 function ArchBox({ title, detail, planned = false }: { title: string; detail: string; planned?: boolean }) {
   return (
-    <div className={`flex min-w-0 flex-1 basis-40 flex-col gap-1 rounded-xl border p-3.5 ${planned ? "border-dashed border-[#b9b0a2] bg-background" : "border-border bg-card"}`}>
+    <div className={`flex min-w-0 flex-1 basis-40 flex-col gap-1 rounded-xl border p-3.5 ${planned ? "border-dashed border-input bg-surface/40" : "border-transparent bg-surface/70"}`}>
       <span className="text-sm font-bold">{title}</span>
       <span className="text-xs leading-relaxed text-muted-foreground">{detail}</span>
       {planned && <span className="text-xs font-semibold text-accent-foreground">Planned</span>}
@@ -110,23 +113,26 @@ function DownArrow() {
 export default function ProjectPage() {
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex flex-col gap-4 rounded-card bg-[#14213d] p-6 text-white sm:p-8">
-        <p className="text-xs font-semibold uppercase tracking-widest text-[#9fd8cf]">Research prototype · progress report</p>
+      <header className="flex flex-col gap-4 rounded-card bg-ink p-6 text-white sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-widest text-primary-soft">Research prototype · progress report</p>
         <h1 className="max-w-3xl text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
           Adaptive Agentic AI Financial Capability and Well-Being Intervention for Underserved College Students
         </h1>
-        <p className="max-w-2xl leading-relaxed text-[#d7dbe4]">
+        <p className="max-w-2xl leading-relaxed text-white/80">
           {brand.productName}, with the AI assistant {brand.assistantName}: a bounded, student-controlled system for
           financial education and decision support. It is not a financial adviser.
         </p>
         <dl className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
-          <div><dt className="text-[#aab3c5]">Prepared for</dt><dd className="font-semibold">{report.preparedFor}</dd></div>
-          <div><dt className="text-[#aab3c5]">Prepared by</dt><dd className="font-semibold">{report.preparedBy}</dd></div>
-          <div><dt className="text-[#aab3c5]">Updated</dt><dd className="font-semibold">{report.updated}</dd></div>
+          <div><dt className="text-white/65">Prepared for</dt><dd className="font-semibold">{report.preparedFor}</dd></div>
+          <div><dt className="text-white/65">Prepared by</dt><dd className="font-semibold">{report.preparedBy}</dd></div>
+          <div><dt className="text-white/65">Updated</dt><dd className="font-semibold">{report.updated}</dd></div>
         </dl>
         <div className="flex flex-wrap gap-3 pt-1">
-          <Link href="/chat" className="inline-flex min-h-11 items-center rounded-lg bg-[#2dd4bf] px-4 text-sm font-semibold text-[#14213d] hover:bg-[#5eead4]">
+          <Link href="/chat" className="inline-flex min-h-11 items-center rounded-lg bg-primary-bright px-5 text-sm font-semibold text-ink hover:bg-primary-soft">
             Try the {brand.assistantName} walkthrough
+          </Link>
+          <Link href="/how-it-works" className="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-4 text-sm font-semibold text-white hover:bg-white/10">
+            See how {brand.assistantName} works, step by step
           </Link>
           <Link href="/" className="inline-flex min-h-11 items-center rounded-lg border border-white/30 px-4 text-sm font-semibold text-white hover:bg-white/10">
             Open the student dashboard
@@ -142,7 +148,7 @@ export default function ProjectPage() {
         <ol className="flex flex-wrap items-center gap-2 text-sm">
           {pathway.map((stage, i) => (
             <li key={stage} className="flex items-center gap-2">
-              <span className="rounded-lg bg-accent px-3 py-2 font-medium text-accent-foreground">{stage}</span>
+              <span className="rounded-xl bg-accent px-3 py-2 font-medium text-accent-foreground">{stage}</span>
               {i < pathway.length - 1 && <span aria-hidden="true" className="text-muted-foreground">→</span>}
             </li>
           ))}
@@ -173,8 +179,8 @@ export default function ProjectPage() {
           <div className="flex flex-wrap gap-2"><ArchBox title="Next.js web app" detail="Interface only — holds no secrets or permissions" /></div>
           <DownArrow />
           <div className="rounded-xl border-2 border-primary bg-primary-soft p-3.5">
-            <p className="text-sm font-bold text-[#0f5c55]">FastAPI backend — the single point of control</p>
-            <p className="text-xs leading-relaxed text-[#0f5c55]">Login · permissions · consent · input validation · safety checks · audit records</p>
+            <p className="text-sm font-bold text-primary-ink">FastAPI backend — the single point of control</p>
+            <p className="text-xs leading-relaxed text-primary-ink">Login · permissions · consent · input validation · safety checks · audit records</p>
           </div>
           <DownArrow />
           <div className="flex flex-wrap gap-2">
@@ -184,7 +190,7 @@ export default function ProjectPage() {
             <ArchBox title="n8n" detail="Multi-step workflow runs" planned />
           </div>
         </div>
-        <div className="overflow-x-auto rounded-xl border border-border">
+        <div className="overflow-x-auto rounded-2xl bg-surface/60">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="bg-muted">
               <tr><th scope="col" className="p-3 font-semibold">Component</th><th scope="col" className="p-3 font-semibold">Responsible for</th><th scope="col" className="p-3 font-semibold">Must never</th></tr>
@@ -209,7 +215,7 @@ export default function ProjectPage() {
         </p>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {agentFunctions.map((f, i) => (
-            <li key={f.name} className="flex flex-col gap-2 rounded-xl border border-border p-4">
+            <li key={f.name} className="flex flex-col gap-2 rounded-2xl bg-surface/60 p-4">
               <span className="flex items-center gap-2 font-semibold">
                 <span aria-hidden="true" className="grid size-6 place-items-center rounded-full bg-primary-soft text-xs font-bold text-primary">{i + 1}</span>
                 {f.name}
@@ -268,7 +274,7 @@ export default function ProjectPage() {
             <h3 className="text-sm font-semibold text-muted-foreground">{group}</h3>
             <ul className="flex flex-wrap gap-2">
               {items.map((item) => (
-                <li key={item} className={`rounded-full px-3 py-1 text-sm ${group === "Planned" ? "border border-dashed border-[#b9b0a2]" : "bg-muted font-medium"}`}>{item}</li>
+                <li key={item} className={`rounded-full px-3 py-1 text-sm ${group === "Planned" ? "border border-dashed border-input" : "bg-muted font-medium"}`}>{item}</li>
               ))}
             </ul>
           </div>

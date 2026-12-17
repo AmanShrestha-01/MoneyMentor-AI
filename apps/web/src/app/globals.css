@@ -1,54 +1,459 @@
 @import "tailwindcss";
 
 /*
- * MoneyMentor design tokens.
- * Names follow the shadcn/ui convention (background, foreground, primary, muted, ...)
- * so shadcn components can be added later without re-theming.
- * Contrast targets WCAG AA: foreground/background ≥ 4.5:1 for body text.
+ * MoneyMentor design tokens — "glass" theme, v2.
+ * Frosted glass over a soft green/mint/lime light field, a deep-emerald "money" surface for
+ * balances, glossy 3D objects (orbs, coins, a budget card). Green means learning and money
+ * left over; orange is used only for shortfalls. Names follow the shadcn/ui convention.
+ *
+ * Contrast (WCAG AA): text colors are checked against white and the background.
+ * --primary (#15803d) carries white text at 5.0:1. --primary-bright and the category
+ * colors are decoration only (chart fills, glows), never text.
  */
 :root {
-  --background: #faf7f2; /* warm off-white */
-  --card: #ffffff;
-  --foreground: #14213d; /* deep navy */
-  --muted: #f1ece4;
-  --muted-foreground: #4a5568;
-  --primary: #0f766e; /* teal — primary actions */
+  --background: #eef5f0;
+  --card: rgb(255 255 255 / 0.58); /* glass */
+  --surface: #ffffff; /* solid: inputs, popovers */
+  --foreground: #0d1510;
+  --muted: #e6eee9;
+  --muted-foreground: #4f5d55;
+  --primary: #15803d;
+  --primary-hover: #166534;
+  --primary-bright: #22c55e;
   --primary-foreground: #ffffff;
-  --primary-soft: #e3f2ef;
-  --accent: #e8effa; /* subtle blue */
-  --accent-foreground: #1e3a8a;
-  --notice: #fdf3e1;
-  --notice-foreground: #7a4a00;
-  --border: #e6e0d6;
-  --ring: #0f766e;
-  --radius: 1rem;
+  --primary-soft: #dcfce7;
+  --primary-ink: #14532d; /* green text on --primary-soft */
+  --accent: #e0f2fe;
+  --accent-foreground: #075985;
+  --notice: #ffedd5;
+  --notice-foreground: #9a3412;
+  --danger: #b91c1c;
+  --warm: #f59e0b; /* purchases and interest in charts (decorative, never text) */
+  --border: rgb(13 21 16 / 0.08);
+  --input: #c5d0c8;
+  --ink: #0d1510; /* the dark dock */
+  --ring: #15803d;
+  --radius: 1.75rem;
+
+  /* Deep emerald "money" surface. */
+  --emerald-deep: #052e1c;
+  --emerald-mid: #065f46;
+  --mint: #6ee7b7; /* chart line on emerald (decorative) */
+
+  /* Spending category colors (decorative). */
+  --cat-rent: #10b981;
+  --cat-food: #f59e0b;
+  --cat-fun: #8b5cf6;
+  --cat-transport: #0ea5e9;
+  --cat-phone: #f43f5e;
+
+  /* Glossy orb gradients (decorative). */
+  --orb-green: radial-gradient(circle at 38% 32%, #bbf7d0, #22c55e 55%, #14532d);
+  --orb-lime: radial-gradient(circle at 38% 32%, #d9f99d, #65a30d 55%, #1a2e05);
+  --orb-emerald: radial-gradient(circle at 38% 32%, #a7f3d0, #10b981 55%, #064e3b);
+  --orb-grey: radial-gradient(circle at 38% 32%, #f3f4f6, #9ca3af 55%, #1f2937);
+  --orb-sky: radial-gradient(circle at 38% 32%, #bae6fd, #0ea5e9 55%, #0c4a6e);
+  --orb-teal: radial-gradient(circle at 38% 32%, #99f6e4, #14b8a6 55%, #134e4a);
+  --orb-amber: radial-gradient(circle at 38% 32%, #fde68a, #f59e0b 55%, #78350f);
+  --orb-indigo: radial-gradient(circle at 38% 32%, #c7d2fe, #6366f1 55%, #1e1b4b);
+  --orb-rose: radial-gradient(circle at 38% 32%, #fecdd3, #f43f5e 55%, #4c0519);
+  --orb-violet: radial-gradient(circle at 38% 32%, #ddd6fe, #8b5cf6 55%, #2e1065);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-card: var(--card);
+  --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-bright: var(--primary-bright);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary-soft: var(--primary-soft);
+  --color-primary-ink: var(--primary-ink);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-notice: var(--notice);
   --color-notice-foreground: var(--notice-foreground);
+  --color-danger: var(--danger);
+  --color-warm: var(--warm);
   --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ink: var(--ink);
   --color-ring: var(--ring);
+  --color-emerald-deep: var(--emerald-deep);
+  --color-emerald-mid: var(--emerald-mid);
+  --color-mint: var(--mint);
+  --color-cat-rent: var(--cat-rent);
+  --color-cat-food: var(--cat-food);
+  --color-cat-fun: var(--cat-fun);
+  --color-cat-transport: var(--cat-transport);
+  --color-cat-phone: var(--cat-phone);
   --radius-card: var(--radius);
-  --font-sans: var(--font-jakarta);
+  --font-sans: var(--font-inter);
+  --font-hand: var(--font-caveat);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
+  font-feature-settings: "cv11", "ss01";
 }
 
 :focus-visible {
   outline: 2px solid var(--ring);
-  outline-offset: 2px;
+  outline-offset: 3px;
+}
+
+/* Count-up numbers without JavaScript: an animatable integer fed to a CSS counter. */
+@property --n {
+  syntax: "<integer>";
+  initial-value: 0;
+  inherits: false;
+}
+
+@layer components {
+  /* ---------- Ambient light field behind the glass ---------- */
+  .ambient {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #d1fae5 0%, transparent 60%),
+      radial-gradient(900px 600px at 100% 10%, #ecfccb 0%, transparent 55%),
+      radial-gradient(900px 700px at 50% 110%, #ccfbf1 0%, transparent 60%),
+      var(--background);
+  }
+  .ambient span {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(64px);
+    animation: drift 24s ease-in-out infinite alternate;
+  }
+  .ambient span:nth-child(1) { left: -6%; top: -8%; width: 40vw; height: 40vw; background: #6ee7b7; opacity: 0.45; }
+  .ambient span:nth-child(2) { right: -10%; top: 12%; width: 34vw; height: 34vw; background: #bef264; opacity: 0.35; animation-delay: -8s; }
+  .ambient span:nth-child(3) { left: 28%; bottom: -22%; width: 42vw; height: 42vw; background: #5eead4; opacity: 0.32; animation-delay: -14s; }
+  .ambient span:nth-child(4) { right: 22%; top: 46%; width: 18vw; height: 18vw; background: #c4b5fd; opacity: 0.22; animation-delay: -4s; }
+
+  /* ---------- Glass surfaces ---------- */
+  .glass {
+    position: relative;
+    background: linear-gradient(160deg, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.46));
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      inset 0 -1px 0 rgb(255 255 255 / 0.25),
+      0 1px 2px rgb(13 21 16 / 0.04),
+      0 18px 40px -12px rgb(6 78 59 / 0.16);
+  }
+  /* Light catching the edge: a gradient hairline border. */
+  .glass::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.25) 35%, rgb(255 255 255 / 0.08) 60%, rgb(255 255 255 / 0.75));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  /* Deep emerald money surface: balances and charts live here. */
+  .glass-emerald {
+    position: relative;
+    color: #fff;
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgb(52 211 153 / 0.35), transparent 55%),
+      radial-gradient(90% 70% at 0% 100%, rgb(132 204 22 / 0.22), transparent 60%),
+      linear-gradient(155deg, var(--emerald-mid), var(--emerald-deep) 70%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.22),
+      0 30px 60px -20px rgb(5 46 28 / 0.55);
+    overflow: hidden;
+  }
+  .glass-emerald::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(140deg, rgb(255 255 255 / 0.45), rgb(255 255 255 / 0.05) 40%, rgb(255 255 255 / 0.2));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+  }
+
+  .glass-dark {
+    background: linear-gradient(180deg, rgb(20 32 25 / 0.82), rgb(8 14 10 / 0.86));
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      0 18px 40px rgb(0 0 0 / 0.28);
+  }
+
+  /* ---------- Glossy 3D orbs ---------- */
+  .orb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--orb, var(--orb-green));
+    box-shadow:
+      inset -6px -10px 18px rgb(0 0 0 / 0.28),
+      inset 6px 8px 14px rgb(255 255 255 / 0.55),
+      0 12px 26px rgb(21 128 61 / 0.22);
+  }
+  .orb::after {
+    content: "";
+    position: absolute;
+    left: 18%;
+    top: 10%;
+    width: 38%;
+    height: 26%;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.7);
+    filter: blur(3px);
+    pointer-events: none;
+  }
+  .orb > * { position: relative; z-index: 1; text-shadow: 0 1px 3px rgb(0 0 0 / 0.45); }
+  .orb-green { --orb: var(--orb-green); }
+  .orb-lime { --orb: var(--orb-lime); }
+  .orb-emerald { --orb: var(--orb-emerald); }
+  .orb-grey { --orb: var(--orb-grey); }
+  .orb-sky { --orb: var(--orb-sky); }
+  .orb-teal { --orb: var(--orb-teal); }
+  .orb-amber { --orb: var(--orb-amber); }
+  .orb-indigo { --orb: var(--orb-indigo); }
+  .orb-rose { --orb: var(--orb-rose); }
+  .orb-violet { --orb: var(--orb-violet); }
+
+  /* Glass icon tile: a glossy rounded square holding a real icon. */
+  .icon-tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    border-radius: 1.1rem;
+    color: #fff;
+    background: var(--orb, var(--orb-green));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.55),
+      inset 0 -8px 16px rgb(0 0 0 / 0.18),
+      0 10px 22px -6px rgb(6 78 59 / 0.35);
+  }
+  .icon-tile::after {
+    content: "";
+    position: absolute;
+    inset: 2px 2px 50% 2px;
+    border-radius: 1rem 1rem 0.6rem 0.6rem;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.45), transparent);
+    pointer-events: none;
+  }
+  .icon-tile > * { position: relative; z-index: 1; filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3)); }
+
+  .bob { animation: bob 6s ease-in-out infinite; }
+  .bob-slow { animation: bob 8s ease-in-out infinite; animation-delay: -3s; }
+  .bob-late { animation: bob 7s ease-in-out infinite; animation-delay: -5s; }
+
+  /* ---------- 3D coin: two faces and a stacked edge ---------- */
+  .coin {
+    --size: 64px;
+    display: block;
+    position: relative;
+    width: var(--size);
+    height: var(--size);
+    transform-style: preserve-3d;
+    animation: coin-spin 7s linear infinite;
+  }
+  .coin > span {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+  .coin .edge { background: #b45309; }
+  .coin .face {
+    display: grid;
+    place-items: center;
+    color: #7c2d12;
+    background: radial-gradient(circle at 34% 28%, #fffbeb, #fcd34d 30%, #f59e0b 62%, #b45309);
+    box-shadow:
+      inset 0 0 0 3px rgb(255 255 255 / 0.35),
+      inset 0 0 0 6px rgb(180 83 9 / 0.35);
+    backface-visibility: hidden;
+  }
+  .coin .face svg { width: 52%; height: 52%; filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.6)); }
+  .coin-green .edge { background: #065f46; }
+  .coin-green .face {
+    color: #064e3b;
+    background: radial-gradient(circle at 34% 28%, #ecfdf5, #6ee7b7 30%, #10b981 62%, #065f46);
+    box-shadow:
+      inset 0 0 0 3px rgb(255 255 255 / 0.35),
+      inset 0 0 0 6px rgb(6 95 70 / 0.35);
+  }
+
+  /* ---------- Floating 3D budget card ---------- */
+  .scene { perspective: 1100px; }
+  .card-3d {
+    position: relative;
+    transform-style: preserve-3d;
+    animation: card-float 9s ease-in-out infinite;
+  }
+  .budget-card {
+    position: relative;
+    overflow: hidden;
+    border-radius: 24px;
+    color: #fff;
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.35), transparent 50%),
+      linear-gradient(135deg, #34d399, #059669 45%, #064e3b);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.6),
+      inset 0 -10px 30px rgb(0 0 0 / 0.18),
+      0 40px 70px -24px rgb(6 78 59 / 0.65),
+      0 18px 30px -18px rgb(0 0 0 / 0.35);
+  }
+  .budget-card-glass {
+    background:
+      radial-gradient(120% 90% at 0% 0%, rgb(255 255 255 / 0.85), transparent 55%),
+      linear-gradient(135deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.3));
+    color: var(--foreground);
+    backdrop-filter: blur(16px) saturate(170%);
+    -webkit-backdrop-filter: blur(16px) saturate(170%);
+  }
+  /* A band of light that sweeps across now and then. */
+  .shimmer::before {
+    content: "";
+    position: absolute;
+    inset: -40% -60%;
+    background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.45) 50%, transparent 60%);
+    transform: translateX(-60%);
+    animation: shimmer 6s ease-in-out infinite;
+    pointer-events: none;
+  }
+
+  /* ---------- 3D hover tilt (driven by <Tilt>, which sets --rx/--ry/--mx/--my) ---------- */
+  .tilt {
+    --rx: 0deg;
+    --ry: 0deg;
+    --lift: 0px;
+    position: relative;
+    transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(var(--lift));
+    transform-style: preserve-3d;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.4s ease;
+    will-change: transform;
+  }
+  .tilt[data-active="true"] {
+    --lift: 14px;
+    transition: transform 0.08s linear, box-shadow 0.4s ease;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.9),
+      0 34px 60px -18px rgb(6 78 59 / 0.32);
+  }
+  .tilt::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgb(255 255 255 / 0.3), transparent 42%);
+    mix-blend-mode: soft-light;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .tilt[data-active="true"]::before { opacity: 1; }
+  .pop { transform: translateZ(36px); }
+
+  /* ---------- Hover lift ---------- */
+  .lift {
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, background-color 0.2s ease;
+  }
+  .lift:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 22px 40px -14px rgb(6 78 59 / 0.3);
+  }
+
+  /* ---------- Data visuals ---------- */
+  .bar-fill {
+    background: linear-gradient(90deg, var(--primary-bright), #86efac);
+    box-shadow: 0 0 14px rgb(34 197 94 / 0.5);
+    animation: grow-x 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    transform-origin: left;
+  }
+  /* SVG line that draws itself in (use pathLength="1"). Visible by default. */
+  .draw {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: draw 1.8s cubic-bezier(0.4, 0, 0.2, 1) backwards;
+  }
+  .fade-late { animation: fade 1.2s ease 0.6s backwards; }
+  .donut-seg { animation: donut 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .count {
+    --n: var(--to);
+    counter-reset: n var(--n);
+    animation: count-up 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  }
+  .count::after { content: counter(n); }
+  .live-dot { animation: pulse 2.4s ease-in-out infinite; }
+
+  /* Progress ring: a conic gradient masked into a ring. Set --p (0..100). */
+  .progress-ring {
+    --p: 0;
+    background: conic-gradient(var(--primary-bright) calc(var(--p) * 1%), var(--muted) 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
+    border-radius: 50%;
+  }
+
+  /* ---------- Parallax orbs (driven by <OrbHero>, which sets --px/--py from -1..1) ---------- */
+  .parallax {
+    --d: 10;
+    transform: translate3d(calc(var(--px, 0) * var(--d) * 1px), calc(var(--py, 0) * var(--d) * 1px), 0);
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .orb-hover { transition: scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.3s ease; }
+  .orb-hover:hover { scale: 1.12; filter: saturate(1.15); }
+
+  /* Entrance. Uses `translate`, not `transform`, so it never fights the tilt transform. */
+  .rise { animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+}
+
+@keyframes drift { to { transform: translate3d(4vw, 3vh, 0) scale(1.1); } }
+@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
+@keyframes coin-spin { from { transform: rotateY(0deg) rotateX(8deg); } to { transform: rotateY(360deg) rotateX(8deg); } }
+@keyframes card-float {
+  0%, 100% { transform: rotateX(16deg) rotateY(-22deg) rotateZ(4deg) translateY(0); }
+  50% { transform: rotateX(10deg) rotateY(-12deg) rotateZ(2deg) translateY(-12px); }
+}
+@keyframes shimmer { 0%, 55% { transform: translateX(-60%); } 85%, 100% { transform: translateX(60%); } }
+@keyframes grow-x { from { scale: 0 1; } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes donut { from { stroke-dasharray: 0 1000; } }
+@keyframes count-up { from { --n: 0; } }
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgb(110 231 183 / 0.6); } 50% { box-shadow: 0 0 0 6px rgb(110 231 183 / 0); } }
+@keyframes rise { from { opacity: 0; translate: 0 16px; } }
+
+/* Motion is decoration only: respect the student's system setting. Every animated
+   element above is fully visible in its resting state, so turning animation off is safe. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .tilt, .tilt[data-active="true"], .pop, .parallax { transform: none; }
+  .lift:hover { transform: none; }
+  .orb-hover:hover { scale: none; }
+  .card-3d { transform: rotateX(12deg) rotateY(-16deg) rotateZ(3deg); }
 }

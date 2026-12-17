@@ -8,6 +8,12 @@ export type TopicProgress = {
   lessonsTotal: number;
 };
 
+export type SpendingCategory = {
+  category: string;
+  amount: number; // whole dollars
+  kind: "rent" | "food" | "fun" | "transport" | "phone";
+};
+
 export type LearningGoal = {
   label: string;
   setBy: "student";
@@ -31,6 +37,18 @@ export const demoStudent = {
     minutes: 5,
     reason: "Connects to your goal of planning for rent each month.",
   },
+  // A fictional month, in whole dollars. The dashboard runs it through calculateCashFlow.
+  month: { income: 900, spent: 820 },
+  // Fictional spending for the same month; the amounts add up to month.spent
+  // (checked in finance-visuals.test.ts).
+  spending: [
+    { category: "Rent", amount: 380, kind: "rent" },
+    { category: "Food", amount: 210, kind: "food" },
+    { category: "Fun", amount: 95, kind: "fun" },
+    { category: "Transport", amount: 90, kind: "transport" },
+    { category: "Phone", amount: 45, kind: "phone" },
+  ] satisfies SpendingCategory[],
+  streakDays: 4,
   suggestedQuestions: [
     "I have $500, rent is $350, and I want to buy something for $200. What's left?",
     "What's the difference between subsidized and unsubsidized loans?",

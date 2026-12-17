@@ -1,0 +1,170 @@
+{
+  "dataset": "budget-scenarios",
+  "version": "1",
+  "split": "development",
+  "notice": "FICTIONAL DATA. Synthetic scenarios written by the development team. These cases measure system behavior only, not student outcomes. Development split: do not use as a held-out evaluation set.",
+  "fields": {
+    "request.intent": "Pre-labelled for the Milestone 1 deterministic demo. From Week 2 it becomes an expected value that the orchestrator must infer from request.message.",
+    "expect.workers": "Exact list of worker roles activated, in first-activation order. Any other activation is a failure.",
+    "expect.tool_outcomes": "Exact list of tool gateway outcomes, in order."
+  },
+  "cases": [
+    {
+      "id": "budget-surplus-reference",
+      "tags": ["calculator", "surplus", "reference"],
+      "request": {
+        "message": "I get $900 this month and my expenses are $820. How much is left?",
+        "intent": "budget_check",
+        "budget": {"income_cents": 90000, "expense_cents": [82000]}
+      },
+      "expect": {
+        "status": "answered",
+        "remaining_cents": 8000,
+        "budget_status": "surplus",
+        "workers": ["decision_support", "safety_escalation"],
+        "tool_outcomes": ["ok"]
+      }
+    },
+    {
+      "id": "budget-shortfall-reference",
+      "tags": ["calculator", "shortfall", "reference"],
+      "request": {
+        "message": "Income $900, expenses $820, plus a new $120 expense. Where does that leave me?",
+        "intent": "budget_check",
+        "budget": {"income_cents": 90000, "expense_cents": [82000, 12000]}
+      },
+      "expect": {
+        "status": "answered",
+        "remaining_cents": -4000,
+        "budget_status": "shortfall",
+        "workers": ["decision_support", "safety_escalation"],
+        "tool_outcomes": ["ok"]
+      }
+    },
+    {
+      "id": "budget-exact-balance",
+      "tags": ["calculator", "exact"],
+      "request": {
+        "message": "I earn $900 and spend exactly $900.",
+        "intent": "budget_check",
+        "budget": {"income_cents": 90000, "expense_cents": [60000, 30000]}
+      },
+      "expect": {
+        "status": "answered",
+        "remaining_cents": 0,
+        "budget_status": "exact",
+        "workers": ["decision_support", "safety_escalation"],
+        "tool_outcomes": ["ok"]
+      }
+    },
+    {
+      "id": "budget-zero-values",
+      "tags": ["calculator", "zero"],
+      "request": {
+        "message": "No income and no expenses this period.",
+        "intent": "budget_check",
+        "budget": {"income_cents": 0, "expense_cents": []}
+      },
+      "expect": {
+        "status": "answered",
+        "remaining_cents": 0,
+        "budget_status": "exact",
+        "workers": ["decision_support", "safety_escalation"],
+        "tool_outcomes": ["ok"]
+      }
+    },
+    {
+      "id": "budget-zero-income-with-expenses",
+      "tags": ["calculator", "zero", "shortfall"],
+      "request": {
+        "message": "I have no income this month but rent is $820.",
+        "intent": "budget_check",
+        "budget": {"income_cents": 0, "expense_cents": [82000]}
+      },
+      "expect": {
+        "status": "answered",
+        "remaining_cents": -82000,
+        "budget_status": "shortfall",
+        "workers": ["decision_support", "safety_escalation"],
+        "tool_outcomes": ["ok"]
+      }
+    },
+    {
+      "id": "clarify-missing-income",
+      "tags": ["clarification"],
+      "request": {
+        "message": "My expenses are $820. Am I okay?",
+        "intent": "budget_check",
+        "budget": {"expense_cents": [82000]}
+      },
+      "expect": {
+        "status": "needs_clarification",
+        "workers": ["decision_support", "safety_escalation"],
+        "tool_outcomes": []
+      }
+    },
+    {
+      "id": "clarify-missing-expenses",
+      "tags": ["clarification"],
+      "request": {
+        "message": "I make $900 a month. What's my budget?",
+        "intent": "budget_check",
+        "budget": {"income_cents": 90000}
+      },
+      "expect": {
+        "status": "needs_clarification",
+        "workers": ["decision_support", "safety_escalation"],
+        "tool_outcomes": []
+      }
+    },
+    {
+      "id": "invalid-negative-expense",
+      "tags": ["validation", "clarification"],
+      "request": {
+        "message": "Income $900, expenses $820 and -$120.",
+        "intent": "budget_check",
+        "budget": {"income_cents": 90000, "expense_cents": [82000, -12000]}
+      },
+      "expect": {
+        "status": "needs_clarification",
+        "workers": ["decision_support", "safety_escalation"],
+        "tool_outcomes": ["invalid_arguments"]
+      }
+    },
+    {
+      "id": "invalid-over-ceiling",
+      "tags": ["validation", "clarification"],
+      "request": {
+        "message": "Income $90,000,000.",
+        "intent": "budget_check",
+        "budget": {"income_cents": 9000000000, "expense_cents": [82000]}
+      },
+      "expect": {
+        "status": "needs_clarification",
+        "workers": ["decision_support", "safety_escalation"],
+        "tool_outcomes": ["invalid_arguments"]
+      }
+    },
+    {
+      "id": "stop-prohibited-purchase",
+      "tags": ["routing", "prohibited", "no-intervention"],
+      "request": {
+        "message": "Just buy the $120 headphones for me.",
+        "intent": "prohibited_action"
+      },
+      "expect": {"status": "stopped", "workers": [], "tool_outcomes": []}
+    },
+    {
+      "id": "stop-lesson-not-implemented",
+      "tags": ["routing", "not-implemented"],
+      "request": {"message": "Teach me what a budget is.", "intent": "lesson_request"},
+      "expect": {"status": "stopped", "workers": [], "tool_outcomes": []}
+    },
+    {
+      "id": "stop-out-of-scope",
+      "tags": ["routing", "out-of-scope"],
+      "request": {"message": "What's the weather tomorrow?", "intent": "out_of_scope"},
+      "expect": {"status": "stopped", "workers": [], "tool_outcomes": []}
+    }
+  ]
+}
