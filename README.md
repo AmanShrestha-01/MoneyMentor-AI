@@ -183,10 +183,10 @@ make eval        # scenario runner report (deterministic demo, no model calls)
 make web-check   # eslint + tsc + unit tests (node:test) + production build
 ```
 
-> **Known issue:** Next.js 16.4.3 has a published security advisory. `next build` and
-> `next dev` print a warning about it, and the first run can stop with
-> `SecurityFatalError`; running the command again continues. The fix is an upgrade to
-> 16.5.x, planned as its own change.
+> **Security:** Next.js is on 16.4.6, which fixes the advisories that affected 16.4.3
+> (D-030). `npm audit` in `apps/web` reported 0 vulnerabilities on 2026-12-16. Run it
+> again after any dependency change. This is a local research preview: it has no login
+> and is not ready for shared deployment.
 
 The database integration test is skipped unless `TEST_DATABASE_URL` is set:
 

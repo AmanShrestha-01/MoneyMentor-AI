@@ -304,3 +304,35 @@ uv sync --frozen   # install exactly the lock into .venv; never re-resolve
 review, and the rule that a dependency change is a decision (CLAUDE.md rule 7).
 
 **Delegate this.** Resolver internals and wheel-tag details.
+
+---
+
+## 12. Reading a security advisory
+
+**Purpose.** Decide quickly whether a published vulnerability affects us and what fixes it.
+
+**Where it fits.** `npm audit` (web) and the GitHub advisory database. D-030 is a worked
+example.
+
+**When industry uses it.** On every dependency alert. Teams triage by three facts, in this
+order: the *affected range* (is our version inside it?), the *first patched version* (the
+smallest safe upgrade), and *where the code runs* (in production, or only in developer
+tooling such as ESLint).
+
+**Example.**
+```bash
+npm audit                                   # what is affected, and the fix npm suggests
+gh api /advisories/GHSA-xxxx-xxxx-xxxx \
+  --jq '.vulnerabilities[].first_patched_version'
+npm install --save-exact next@16.4.6        # smallest patch that fixes it
+npm audit fix                               # transitive fixes within existing ranges
+```
+Prefer a patch release on the same minor line for a security fix; treat a newer minor
+version as a separate change with its own review. Re-running a command that stopped on a
+security warning is not a fix.
+
+**Own this.** The triage decision and the rule that nothing is deployed for shared use with
+known open advisories.
+
+**Delegate this.** Reading long dependency trees to find which package pulls in the
+vulnerable one (`npm ls <pkg>`).

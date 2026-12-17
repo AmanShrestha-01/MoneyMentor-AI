@@ -290,6 +290,24 @@ with the same letter. `roles.test.ts` checks each display name against the backe
 values. **Reason:** replaces D-025, whose third-party character names do not belong in a
 public research repository; functional names also match what the code logs and tests.
 
+## D-030 Next.js 16.4.6 security patch — Accepted
+**Context:** `next@16.4.3` was affected by seven published advisories (medium severity):
+GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8, GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2,
+GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, and GHSA-vvgp-ww4w-46vf. The GitHub advisory
+database lists 16.4.5 as the first patched version for all seven. `next build` stopped on
+its first run with `SecurityFatalError`. `npm audit` also flagged lint tooling: `cross-spawn`
+(critical, Windows-only), `minimatch`, and `semver`. **Decision:** pin `next` and
+`eslint-config-next` to 16.4.6, the newest patch release on the 16.4 line, and run
+`npm audit fix` without `--force`. That moves only patch and minor versions within existing
+ranges (for example `cross-spawn` 7.1.2, `semver` 7.8.6 and 6.3.2, `typescript-eslint`
+8.76.0); `package.json` changes only the two pins. **Alternatives:** 16.5.2, the latest
+release (a minor upgrade with new behavior; evaluate separately, not as a security fix);
+`next upgrade --agent=security` (automated; plain npm keeps every change visible in the
+diff). **Verified (2026-12-16):** `npm audit` reports 0 vulnerabilities; the first `make
+check` run exits 0 with no security warning; every page returns 200 on the dev server.
+**Not changed:** the app still has no authentication and is not ready for shared
+deployment.
+
 ---
 
 ## Open questions for the research team

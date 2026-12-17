@@ -30,7 +30,6 @@ const prototypeOnly = [
   "Privacy settings work on screen but reset on reload",
   "Campus resources are placeholders awaiting verification",
   "No login yet — accounts and authorization are Sprint 1",
-  "Next.js needs an upgrade past a published security advisory (planned)",
 ];
 
 const pathway = [
