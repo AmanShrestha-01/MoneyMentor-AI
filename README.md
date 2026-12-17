@@ -199,6 +199,7 @@ TEST_DATABASE_URL=postgresql+psycopg://moneymentor:moneymentor_dev@localhost:543
 ## Documentation
 
 - [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) — goals vs. our choices vs. open vs. verified
+- [docs/PROPOSAL_SUMMARY.md](docs/PROPOSAL_SUMMARY.md) — paraphrased summary of the research proposal (proposed, not conducted)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — system design, agent contracts; implemented vs. proposed
 - [docs/ROADMAP.md](docs/ROADMAP.md) — phases and status
 - [docs/DECISIONS.md](docs/DECISIONS.md) — decision log, assumptions, open questions

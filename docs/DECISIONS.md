@@ -7,8 +7,8 @@ Status: **Accepted**, **Provisional** (revisit soon), or **Open** (needs input).
 
 ## Requirements baseline
 
-### Faculty-stated (from the research proposal, as recorded in earlier sessions)
-*Re-verify against the proposal text: it was not available on 2026-12-16 (D-023).*
+### Faculty-stated (from the research proposal)
+*Checked against the proposal on 2026-12-16 (D-023); summary in `PROPOSAL_SUMMARY.md`.*
 - Bounded educational/behavioral support system; not an autonomous financial adviser.
 - Never: account access, transactions, product applications, lending/investment decisions,
   professional financial/legal/tax advice.
@@ -16,15 +16,20 @@ Status: **Accepted**, **Provisional** (revisit soon), or **Open** (needs input).
   resource navigation, safety & escalation.
 - Student control: consent before sensitive context; inspect/correct/export/delete data;
   "no intervention" is valid.
-- Three research conditions must be supportable without cross-contamination.
+- Co-design with students and usability testing; tell resource scarcity apart from
+  knowledge gaps.
+- Three study conditions over one semester, with three- and six-month follow-ups.
 - Alignment targets: NIST AI RMF 1.0 and NIST AI 600-1 (Generative AI Profile).
 
 ### Project rules (ours)
 - Fictional data only during development; no assumed IRB or institutional approval.
+- The three study conditions must be supportable without cross-contamination (our
+  requirement; the proposal does not specify how).
 
-### Selected implementation approach (ours, not the proposal's): see D-017 to D-022
+### Selected implementation approach (ours, not the proposal's): see D-017 onward
 - Next.js + TypeScript + Tailwind; FastAPI + Pydantic + SQLAlchemy + Alembic; PostgreSQL
-  (+ pgvector, Supabase candidate); LangGraph; API-hosted models behind an adapter; pytest.
+  (+ pgvector, Supabase candidate); LangGraph; Claude via the Anthropic API behind an adapter
+  (D-028); pytest.
 - *Superseded 2026-12-16:* an earlier list recorded "Claude primary, Gemini optional; n8n;
   MCP; Playwright" as confirmed requirements. They were stack choices, not proposal
   requirements. n8n is dropped (D-017). MCP and Playwright are not planned for Month 1.
@@ -195,11 +200,18 @@ Python 3.12 on the platform that generated it (macOS arm64). **Alternative:** `u
 **Superseded (PR 1 review):** the lock held only macOS arm64 wheels, so installing it on
 Linux (CI, Docker, AWS) failed. Replaced by `uv.lock` (D-027).
 
-## D-023 Proposal not available during the re-baseline — Open
-The 2026-12-16 direction asked for the proposal to be read first; no copy was in the
-conversation or repository. Faculty-stated goals are carried over from earlier records and
-marked for re-verification (`PROJECT_BRIEF.md` §1). **Action:** add the proposal (or the
-relevant excerpts) to the repo or the next session, and reconcile.
+## D-023 Proposal reviewed; summary in `PROPOSAL_SUMMARY.md` — Resolved
+**Was (open):** the proposal was not available during the 2026-12-16 re-baseline, so
+`PROJECT_BRIEF.md` §1 carried goals over from earlier records, marked for re-verification.
+**Resolved (PR 1 review):** the proposal was reviewed and summarized, paraphrased, in
+`docs/PROPOSAL_SUMMARY.md`. The original document is not committed (public repository).
+Reconciliation changed `PROJECT_BRIEF.md` §1: added co-design and usability work,
+JITAI-style adaptive support, scarcity versus knowledge gaps, the one-semester study with
+three- and six-month follow-ups, and consumer financial-protection obligations. It also
+moved one earlier item to §2 as our own requirement, because the proposal does not state
+it: that the study conditions must not contaminate each other. The earlier items on the six
+functions, student data control, the three conditions, and NIST alignment were confirmed.
+Questions the proposal leaves open are listed at the end of the summary.
 
 ## D-024 Glass UI with CSS-only 3D — Provisional
 **Context:** the student asked for a glass interface with 3D, hover effects, and more
