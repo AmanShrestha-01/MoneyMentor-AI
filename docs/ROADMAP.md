@@ -25,7 +25,7 @@ The plan was re-baselined on 2026-12-16 to the seven-role LangGraph direction
 | FastAPI endpoint | `POST /tools/budget`; 422 on invalid bodies | ✅ |
 | Minimal deterministic LangGraph path | Orchestrator → decision support → gateway → safety → finalize; labelled infrastructure demo | ✅ |
 | Initial scenario dataset + runner | `evals/scenarios/budget_v1.json` (12 dev cases); `make eval` | ✅ |
-| Reproducible dependencies | `pylock.toml`; fresh venv passes tests | ✅ |
+| Reproducible dependencies | `uv.lock` (D-027, replaced the macOS-only `pylock.toml`); fresh environment from the lock passes tests | ✅ |
 
 ### Added on request: glass UI redesign ✅ (2026-12-16, branch `feat/glass-ui`)
 Not one of Week 1's deliverables. The web preview was rebuilt in a glass style (design

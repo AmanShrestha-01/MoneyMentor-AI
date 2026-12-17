@@ -183,7 +183,7 @@ to protect. **Decision:** Ship it unauthenticated in development. Unknown fields
 `user_id`) are rejected. **Revisit:** it gets the auth dependency as soon as one exists,
 like every non-health endpoint.
 
-## D-022 Lockfile with `pip lock` (PEP 751) — Provisional
+## D-022 Lockfile with `pip lock` (PEP 751) — Superseded by D-027
 **Context:** D-003 left us without a lockfile; `uv` and `pip-tools` aren't installed, and
 pip 26 has an experimental `pip lock`. **Decision:** `services/api/pylock.toml` locks the
 *third-party* dependencies (runtime + dev) read from `pyproject.toml` (`make api-lock`).
@@ -192,6 +192,8 @@ itself fails hash verification. **Limits:** experimental pip feature; the lock i
 Python 3.12 on the platform that generated it (macOS arm64). **Alternative:** `uv lock`
 (cross-platform, faster, mature), which needs a new tool installed. Revisit when CI is added.
 **Verified:** a fresh venv built from the lock passes the full test suite.
+**Superseded (PR 1 review):** the lock held only macOS arm64 wheels, so installing it on
+Linux (CI, Docker, AWS) failed. Replaced by `uv.lock` (D-027).
 
 ## D-023 Proposal not available during the re-baseline — Open
 The 2026-12-16 direction asked for the proposal to be read first; no copy was in the
@@ -234,6 +236,24 @@ paths looked inconsistent next to the richer design. **Decision:** add `lucide-r
 never import the library directly and a future swap touches one file. **Alternatives:**
 Heroicons (smaller set, fewer finance glyphs), Phosphor (larger, heavier), keeping our own
 SVGs (inconsistent stroke and optical size).
+
+## D-027 `uv lock` replaces `pip lock` — Accepted
+**Context:** the PR 1 review found that `pylock.toml` (D-022) listed only macOS arm64
+wheels, so `pip install -r pylock.toml` fails on Linux, where CI, Docker, and AWS run.
+**Decision:** `services/api/uv.lock` is the only Python lockfile. uv resolves once for every
+platform and Python version allowed by `requires-python`, recording markers for
+platform-only packages (for example `colorama` and `tzdata` on Windows). `make api-setup`
+runs `uv sync --frozen --extra dev --python 3.12` (install exactly the lock, never
+re-resolve); `make api-lock` runs `uv lock`; `make api-check` starts with `uv lock --check`,
+which fails if `pyproject.toml` and the lock disagree. The version ranges in
+`pyproject.toml` are unchanged, and every package shared with the old lock kept the same
+version (60 of 60). **Alternatives:** `pip lock` per platform (several files, still
+experimental); `pip-tools` (one platform per compile, no project install). **Consequences:**
+contributors need uv installed (README prerequisites). **Verified (2026-12-16):** a fresh
+environment built with the cache disabled from the lock alone passed ruff and pytest (196
+passed, 1 skipped) on macOS arm64. The locked set also installs, with hashes, for
+`x86_64-manylinux_2_28` and `aarch64-manylinux_2_28` targets. **Not verified:** running the
+tests on Linux. No container runtime or CI was available; first Linux CI run will close this.
 
 ---
 

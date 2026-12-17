@@ -74,7 +74,7 @@ None of them can move money, apply for anything, or decide for a student.
 | Orchestration | LangGraph 1.3 (deterministic demo graph; no model yet) |
 | Database | PostgreSQL 18, SQLAlchemy 2.1, Alembic 1.20, psycopg 3.3 |
 | Testing & quality | pytest 9.2, Ruff 0.17, ESLint 9, Node's built-in test runner (`node:test`); scenario runner (`make eval`) |
-| Python lockfile | `services/api/pylock.toml` (PEP 751, `pip lock`, D-022) |
+| Python packaging | uv 0.13: `services/api/uv.lock`, one lockfile for macOS, Linux, and Windows (D-027) |
 | Local infrastructure | Docker Compose (optional), Make |
 
 **Planned** (not yet installed — see [docs/ROADMAP.md](docs/ROADMAP.md))
@@ -107,7 +107,8 @@ docs/              Architecture, roadmap, decisions, research boundaries, learni
 
 | Tool | Version used | Notes |
 |---|---|---|
-| Python | 3.12 | macOS system Python 3.9 is too old. `brew install python@3.12` |
+| Python | 3.12 | macOS system Python 3.9 is too old. `brew install python@3.12`, or let uv fetch it |
+| uv | 0.13+ | Installs the locked Python packages. `brew install uv`, or the official installer: `curl -LsSf https://astral.sh/uv/install.sh \| sh` ([docs](https://docs.astral.sh/uv/getting-started/installation/)) |
 | Node.js | 22+ (tested on 26) | npm included |
 | PostgreSQL | 18 | Docker **or** a native install (see below) |
 
@@ -119,8 +120,9 @@ docs/              Architecture, roadmap, decisions, research boundaries, learni
 make setup
 ```
 
-This creates `services/api/.venv`, installs the locked Python packages (`pylock.toml`) and npm
-packages, and copies
+This runs `uv sync --frozen`, which creates `services/api/.venv` and installs exactly the
+versions in `uv.lock` (it fails rather than re-resolving if the lock is out of date). It also
+installs the npm packages and copies
 `.env.example` files to `services/api/.env` and `apps/web/.env.local` if they don't exist.
 
 ### 2. Start PostgreSQL — pick one
