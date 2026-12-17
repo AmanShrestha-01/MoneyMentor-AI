@@ -39,29 +39,30 @@ turned on. Every amount shown is fictional.
 | Ask Milo | `/chat` | A scripted walkthrough: consent, an exact calculation, options, "the choice is yours" |
 | Decision Lab | `/decision-lab` | Cash-flow and loan calculators with sliders and visual breakdowns |
 | Resources | `/resources` | Verified national resources; campus entries are marked placeholders |
-| Crew | `/crew` | Meet the seven agent roles and follow a question through them |
+| Roles | `/roles` | See the seven agent roles behind Milo and follow a question through them (`/crew` redirects here) |
 | Profile & Privacy | `/privacy` | Consent switches, goals, export and delete (prototype only) |
 | Research | `/project`, `/how-it-works` | Progress report and a step-by-step system walkthrough |
 
-### The crew behind Milo
+### The seven roles behind Milo
 
-Students talk to **Milo**. Behind Milo, seven roles each do one job. In the UI they have
-crew names; the code keeps functional role names
-([D-025](docs/DECISIONS.md)), and a test keeps the two in step.
+Students talk to **Milo** only. Behind Milo, seven roles each do one job. The screen uses
+the same functional names as the code ([D-029](docs/DECISIONS.md)), and a test keeps them
+in step with the backend contracts.
 
-| Crew name | Backend role | Job | Today |
+| Role | Backend value | Job | Today |
 |---|---|---|---|
-| Luffy | `orchestrator` | Routes each question to one specialist; enforces limits | Deterministic demo |
-| Nami | `decision_support` | Compares options; asks the budget tool to calculate in cents | Deterministic demo |
-| Chopper | `safety_escalation` | Checks every answer with rules in code; points to human help | Deterministic demo |
-| Robin | `learning_planning` | Picks short lessons from the approved library | Contract only |
-| Zoro | `learner_profile` | Proposes profile updates the student approves | Contract only |
-| Usopp | `behavioral_support` | Optional nudges, with "no nudge" always allowed | Contract only |
-| Sanji | `resource_navigation` | Finds help from a verified directory | Contract only |
+| Orchestrator | `orchestrator` | Routes each question to one specialist; enforces limits | Deterministic demo |
+| Decision Support | `decision_support` | Compares options; asks the budget tool to calculate in cents | Deterministic demo |
+| Safety | `safety_escalation` | Checks every answer with rules in code; points to human help | Deterministic demo |
+| Learning Planner | `learning_planning` | Picks short lessons from the approved library | Contract only |
+| Learner Profile | `learner_profile` | Proposes profile updates the student approves | Contract only |
+| Behavioral Support | `behavioral_support` | Optional nudges, with "no nudge" always allowed | Contract only |
+| Resource Guide | `resource_navigation` | Finds help from a verified directory | Contract only |
 
-None of them can move money, apply for anything, or decide for a student.
+"Deterministic demo" means fixed rules in a LangGraph demo path, with no language model.
+None of the roles can move money, apply for anything, or decide for a student.
 
-![The Crew screen: Luffy as captain, a "follow a question" route control, and specialist cards](docs/images/glass-crew.png)
+![The Roles screen: the Orchestrator, a "follow a question" route control, and the specialist roles](docs/images/glass-roles.png)
 
 ## Tech stack
 
@@ -74,14 +75,14 @@ None of them can move money, apply for anything, or decide for a student.
 | Orchestration | LangGraph 1.3 (deterministic demo graph; no model yet) |
 | Database | PostgreSQL 18, SQLAlchemy 2.1, Alembic 1.20, psycopg 3.3 |
 | Testing & quality | pytest 9.2, Ruff 0.17, ESLint 9, Node's built-in test runner (`node:test`); scenario runner (`make eval`) |
-| Python lockfile | `services/api/pylock.toml` (PEP 751, `pip lock`, D-022) |
+| Python packaging | uv 0.13: `services/api/uv.lock`, one lockfile for macOS, Linux, and Windows (D-027) |
 | Local infrastructure | Docker Compose (optional), Make |
 
 **Planned** (not yet installed — see [docs/ROADMAP.md](docs/ROADMAP.md))
 
 | Technology | Purpose | When |
 |---|---|---|
-| API-hosted model behind a small adapter (provider open; OpenRouter a candidate) | Reasoning, extraction, explanations | Week 2 |
+| Claude via the Anthropic API (Sonnet 5.5 at first, D-028) behind a small adapter | Reasoning, extraction, explanations | Month 1, Week 2 |
 | pgvector + one documented embedding model | Retrieval over reviewed content | Week 3 |
 | Supabase (candidate) | Managed PostgreSQL hosting | Month 2 |
 | Langfuse; Ragas (selected metrics) | Trace inspection; RAG metrics | When the integrations exist |
@@ -107,7 +108,8 @@ docs/              Architecture, roadmap, decisions, research boundaries, learni
 
 | Tool | Version used | Notes |
 |---|---|---|
-| Python | 3.12 | macOS system Python 3.9 is too old. `brew install python@3.12` |
+| Python | 3.12 | macOS system Python 3.9 is too old. `brew install python@3.12`, or let uv fetch it |
+| uv | 0.13+ | Installs the locked Python packages. `brew install uv`, or the official installer: `curl -LsSf https://astral.sh/uv/install.sh \| sh` ([docs](https://docs.astral.sh/uv/getting-started/installation/)) |
 | Node.js | 22+ (tested on 26) | npm included |
 | PostgreSQL | 18 | Docker **or** a native install (see below) |
 
@@ -119,8 +121,9 @@ docs/              Architecture, roadmap, decisions, research boundaries, learni
 make setup
 ```
 
-This creates `services/api/.venv`, installs the locked Python packages (`pylock.toml`) and npm
-packages, and copies
+This runs `uv sync --frozen`, which creates `services/api/.venv` and installs exactly the
+versions in `uv.lock` (it fails rather than re-resolving if the lock is out of date). It also
+installs the npm packages and copies
 `.env.example` files to `services/api/.env` and `apps/web/.env.local` if they don't exist.
 
 ### 2. Start PostgreSQL — pick one
@@ -196,6 +199,7 @@ TEST_DATABASE_URL=postgresql+psycopg://moneymentor:moneymentor_dev@localhost:543
 ## Documentation
 
 - [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) — goals vs. our choices vs. open vs. verified
+- [docs/PROPOSAL_SUMMARY.md](docs/PROPOSAL_SUMMARY.md) — paraphrased summary of the research proposal (proposed, not conducted)
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — system design, agent contracts; implemented vs. proposed
 - [docs/ROADMAP.md](docs/ROADMAP.md) — phases and status
 - [docs/DECISIONS.md](docs/DECISIONS.md) — decision log, assumptions, open questions

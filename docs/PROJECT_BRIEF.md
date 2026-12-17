@@ -10,24 +10,31 @@ applies for financial products, or decides for students (`RESEARCH_BOUNDARIES.md
 
 ## 1. Faculty-stated goals
 
-Source: the research proposal by Dr. Md Rahman (Morgan State University), *Adaptive
-Agentic AI Financial Capability and Well-Being Intervention for Underserved College
-Students*.
-
-> **Verification needed.** The proposal was not available in the 2026-12-16 session. The
-> items below come from earlier sessions' records (`DECISIONS.md` requirements baseline)
-> and must be re-checked against the proposal text.
+Source: the research proposal *Adaptive Agentic AI Financial Capability and Well-Being
+Intervention for Underserved College Students* (lead: Dr. Md Rahman, Morgan State
+University, per project records). Checked against the proposal on 2026-12-16; a
+paraphrased summary with open questions is in [`PROPOSAL_SUMMARY.md`](PROPOSAL_SUMMARY.md).
+Everything in this section is *proposed research*, not completed work.
 
 - A bounded educational and behavioral-support intervention for students' financial
-  capability and well-being, not an autonomous adviser.
-- Six support functions: learner profile, learning planning, decision support,
+  capability and well-being, not an autonomous adviser: no account access, transactions,
+  product applications, or investment or lending decisions.
+- Co-design with students (focus groups and interviews, with attention to underserved and
+  economically vulnerable students), then usability testing of the prototype.
+- Six bounded support functions: learner profile, learning planning, decision support,
   behavioral support, resource navigation, safety and escalation.
-- Student control: consent before sensitive context is used; students can inspect,
-  correct, export, and delete their data; "no intervention" is a valid outcome.
-- Three study conditions (conventional digital education; AI-personalized education;
-  agentic education with opt-in decision support and resource navigation), which must not
-  contaminate each other.
-- Alignment with NIST AI RMF 1.0 and NIST AI 600-1.
+- Adaptive support in the just-in-time adaptive intervention (JITAI) tradition, where "no
+  intervention" is a valid outcome, and telling resource scarcity apart from knowledge
+  gaps (referral may fit better than a lesson).
+- Student control: permission before sensitive context is used; students can inspect,
+  correct, export, and delete their profile data; restricted tools, vetted sources,
+  intervention-frequency limits, and human escalation.
+- Three study conditions over one semester (conventional digital education;
+  AI-personalized education without proactive decision support; agentic education with
+  opt-in decision support and resource navigation), with outcomes at baseline,
+  post-intervention, and three- and six-month follow-ups.
+- Alignment with NIST AI RMF 1.0 and NIST AI 600-1, with attention to consumer
+  financial-protection obligations.
 
 ## 2. Our selected implementation approach
 
@@ -35,21 +42,28 @@ These are engineering choices made by the development team. **They are not requi
 of the proposal or of Dr. Rahman.**
 
 - Seven logical roles: an orchestrator plus six workers mirroring the six functions. They
-  are role configurations with typed contracts and may share one API-hosted model.
+  are role configurations with typed contracts and may share one API-hosted model. The
+  orchestrator is our addition; the proposal describes six functions.
+- One codebase must serve the three study conditions without features leaking between
+  them (our requirement; the proposal does not say how).
 - LangGraph for orchestration (orchestrator-and-workers, explicit state, bounded loops).
   No second orchestrator (n8n dropped, D-017).
 - FastAPI as the single policy enforcement point; workers propose, application code
   validates and executes.
 - PostgreSQL (Supabase as the hosting candidate), SQLAlchemy/Alembic, and pgvector for
   retrieval, keeping application records, learner progress, and documents distinct.
-- API-hosted models behind a small adapter (OpenRouter or a direct provider).
+- Claude through the Anthropic API directly (no OpenRouter), behind a small adapter.
+  Claude Sonnet 5.5 serves all seven roles at first; narrow workers may move to Claude Haiku
+  5.5 only after evals show quality holds (D-028). The model ID is configuration
+  (`MODEL_ID`). This choice does not settle the university's data-retention requirements,
+  which stay open.
 - Evaluation from Milestone 1: versioned scenarios, structured traces, and a single-agent
   baseline for comparison.
 
 ## 3. Open decisions
 
-Tracked in `DECISIONS.md`: model and provider; embedding model; Supabase vs. local-only
-Postgres for Month 1; authentication mechanism; whether the Decimal `cash_flow` tool merges
+Tracked in `DECISIONS.md`: university data-retention terms for model use; embedding model;
+Supabase vs. local-only Postgres for Month 1; authentication mechanism; whether the Decimal `cash_flow` tool merges
 into the integer-cents budget calculator; AWS service for Month 2; the frontend preview's
 outdated n8n references.
 

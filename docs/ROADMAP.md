@@ -25,20 +25,32 @@ The plan was re-baselined on 2026-12-16 to the seven-role LangGraph direction
 | FastAPI endpoint | `POST /tools/budget`; 422 on invalid bodies | ✅ |
 | Minimal deterministic LangGraph path | Orchestrator → decision support → gateway → safety → finalize; labelled infrastructure demo | ✅ |
 | Initial scenario dataset + runner | `evals/scenarios/budget_v1.json` (12 dev cases); `make eval` | ✅ |
-| Reproducible dependencies | `pylock.toml`; fresh venv passes tests | ✅ |
+| Reproducible dependencies | `uv.lock` (D-027, replaced the macOS-only `pylock.toml`); fresh environment from the lock passes tests | ✅ |
 
 ### Added on request: glass UI redesign ✅ (2026-12-16, branch `feat/glass-ui`)
 Not one of Week 1's deliverables. The web preview was rebuilt in a glass style (design
 concept: https://claude.ai/artifact/S73v7g58wfPmN16jsMmpE1): floating dock, 3D tilt and
-parallax orbs, a new Crew screen, sliders in the Decision Lab. A second pass made it
+parallax orbs, a new roles screen (now `/roles`, D-029), sliders in the Decision Lab. A second pass made it
 finance-first: balance on a deep-emerald card with a balance chart, spending donut, 3D coins
 and a floating budget card, real icons (lucide-react), and shorter page descriptions. It is still fictional data
-with no model. Checks: lint, typecheck, 16 `node:test` tests (including the crew/role
+with no model. Checks: lint, typecheck, 16 `node:test` tests at the time (17 after the PR 1 review fixes; including the role
 drift test and the chart-data checks), and `next build` (all 12 routes; it warns about the Next.js 16.4.3 security
 advisory, and the upgrade is a separate change).
 
+### PR 1 review fixes (branch `fix/pr1-review`, 2026-12-16)
+Maintenance only, no new features. These are engineering changes; none measures student outcomes.
+- ✅ Cross-platform `uv.lock` replaces the macOS-only `pylock.toml` (D-027). A fresh environment
+  from the lock passes the tests on macOS; running the tests on Linux is not yet verified (no CI yet).
+- ✅ Model provider recorded: Anthropic API direct, Claude Sonnet 5.5 (D-028); configuration
+  reserved for Week 2, no SDK yet.
+- ✅ Functional role names and the `/roles` screen replace the character names (D-029).
+- ✅ Proposal reviewed and summarized in `PROPOSAL_SUMMARY.md`; brief reconciled (D-023).
+- ⬜ Follow-up, next: upgrade Next.js past the open security advisories before any shared
+  deployment.
+
 ### Week 2: orchestrator and decision support with a model ⬜
-- Model adapter (one provider) and a fake adapter for tests; choose and document the model
+- Model adapter for the Anthropic API (Claude Sonnet 5.5, `MODEL_ID`, D-028) and a fake
+  adapter for tests; the SDK dependency is added with the adapter, not before
 - Orchestrator infers intent from `message`; scenario `intent` becomes an expected value
 - Decision support extracts inputs and writes explanations; numbers still come only from the tool
 - Pause/resume for clarification (`interrupt` + checkpointer); timeouts and bounded retries

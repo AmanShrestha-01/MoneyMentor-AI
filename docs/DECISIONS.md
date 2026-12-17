@@ -7,8 +7,8 @@ Status: **Accepted**, **Provisional** (revisit soon), or **Open** (needs input).
 
 ## Requirements baseline
 
-### Faculty-stated (from the research proposal, as recorded in earlier sessions)
-*Re-verify against the proposal text: it was not available on 2026-12-16 (D-023).*
+### Faculty-stated (from the research proposal)
+*Checked against the proposal on 2026-12-16 (D-023); summary in `PROPOSAL_SUMMARY.md`.*
 - Bounded educational/behavioral support system; not an autonomous financial adviser.
 - Never: account access, transactions, product applications, lending/investment decisions,
   professional financial/legal/tax advice.
@@ -16,15 +16,20 @@ Status: **Accepted**, **Provisional** (revisit soon), or **Open** (needs input).
   resource navigation, safety & escalation.
 - Student control: consent before sensitive context; inspect/correct/export/delete data;
   "no intervention" is valid.
-- Three research conditions must be supportable without cross-contamination.
+- Co-design with students and usability testing; tell resource scarcity apart from
+  knowledge gaps.
+- Three study conditions over one semester, with three- and six-month follow-ups.
 - Alignment targets: NIST AI RMF 1.0 and NIST AI 600-1 (Generative AI Profile).
 
 ### Project rules (ours)
 - Fictional data only during development; no assumed IRB or institutional approval.
+- The three study conditions must be supportable without cross-contamination (our
+  requirement; the proposal does not specify how).
 
-### Selected implementation approach (ours, not the proposal's): see D-017 to D-022
+### Selected implementation approach (ours, not the proposal's): see D-017 onward
 - Next.js + TypeScript + Tailwind; FastAPI + Pydantic + SQLAlchemy + Alembic; PostgreSQL
-  (+ pgvector, Supabase candidate); LangGraph; API-hosted models behind an adapter; pytest.
+  (+ pgvector, Supabase candidate); LangGraph; Claude via the Anthropic API behind an adapter
+  (D-028); pytest.
 - *Superseded 2026-12-16:* an earlier list recorded "Claude primary, Gemini optional; n8n;
   MCP; Playwright" as confirmed requirements. They were stack choices, not proposal
   requirements. n8n is dropped (D-017). MCP and Playwright are not planned for Month 1.
@@ -183,7 +188,7 @@ to protect. **Decision:** Ship it unauthenticated in development. Unknown fields
 `user_id`) are rejected. **Revisit:** it gets the auth dependency as soon as one exists,
 like every non-health endpoint.
 
-## D-022 Lockfile with `pip lock` (PEP 751) — Provisional
+## D-022 Lockfile with `pip lock` (PEP 751) — Superseded by D-027
 **Context:** D-003 left us without a lockfile; `uv` and `pip-tools` aren't installed, and
 pip 26 has an experimental `pip lock`. **Decision:** `services/api/pylock.toml` locks the
 *third-party* dependencies (runtime + dev) read from `pyproject.toml` (`make api-lock`).
@@ -192,12 +197,21 @@ itself fails hash verification. **Limits:** experimental pip feature; the lock i
 Python 3.12 on the platform that generated it (macOS arm64). **Alternative:** `uv lock`
 (cross-platform, faster, mature), which needs a new tool installed. Revisit when CI is added.
 **Verified:** a fresh venv built from the lock passes the full test suite.
+**Superseded (PR 1 review):** the lock held only macOS arm64 wheels, so installing it on
+Linux (CI, Docker, AWS) failed. Replaced by `uv.lock` (D-027).
 
-## D-023 Proposal not available during the re-baseline — Open
-The 2026-12-16 direction asked for the proposal to be read first; no copy was in the
-conversation or repository. Faculty-stated goals are carried over from earlier records and
-marked for re-verification (`PROJECT_BRIEF.md` §1). **Action:** add the proposal (or the
-relevant excerpts) to the repo or the next session, and reconcile.
+## D-023 Proposal reviewed; summary in `PROPOSAL_SUMMARY.md` — Resolved
+**Was (open):** the proposal was not available during the 2026-12-16 re-baseline, so
+`PROJECT_BRIEF.md` §1 carried goals over from earlier records, marked for re-verification.
+**Resolved (PR 1 review):** the proposal was reviewed and summarized, paraphrased, in
+`docs/PROPOSAL_SUMMARY.md`. The original document is not committed (public repository).
+Reconciliation changed `PROJECT_BRIEF.md` §1: added co-design and usability work,
+JITAI-style adaptive support, scarcity versus knowledge gaps, the one-semester study with
+three- and six-month follow-ups, and consumer financial-protection obligations. It also
+moved one earlier item to §2 as our own requirement, because the proposal does not state
+it: that the study conditions must not contaminate each other. The earlier items on the six
+functions, student data control, the three conditions, and NIST alignment were confirmed.
+Questions the proposal leaves open are listed at the end of the summary.
 
 ## D-024 Glass UI with CSS-only 3D — Provisional
 **Context:** the student asked for a glass interface with 3D, hover effects, and more
@@ -215,16 +229,13 @@ animated `@property` integer, still without a 3D or animation library. Icons: D-
 colors meet WCAG AA (the design's `#16a34a` button green fails with white text, so
 buttons use `#15803d`); raw hex lives only in `globals.css` tokens.
 
-## D-025 Crew names are display labels for the seven roles — Provisional
-**Context:** the student named the orchestrator Luffy and the workers Zoro, Sanji, Nami,
-Usopp, Robin, and Chopper. **Decision:** the names appear in the UI only
-(`apps/web/src/lib/crew.ts`); the backend `Role` enum and everything that logs or tests
-behavior keep functional names. Mapping: Luffy = orchestrator, Nami = decision support,
-Chopper = safety and escalation, Robin = learning planning, Zoro = learner profile,
-Usopp = behavioral support, Sanji = resource navigation. Students talk to Milo; the crew
-works behind Milo. Names only: no character artwork or logos. **To confirm:** the mapping,
-and whether students should address Milo or Luffy. A frontend test keeps the labels in
-step with `contracts.py`.
+## D-025 Crew names are display labels for the seven roles — Superseded by D-029
+**Was:** the glass UI showed character-style nicknames, chosen by the student, as display
+labels for the seven roles, with an open question about whether students should address
+Milo or the orchestrator's nickname. **Superseded (PR 1 review):** the nicknames were
+third-party character names, which do not belong in a public research repository. They
+were removed from the UI, tests, and docs; earlier commits still contain them, and history
+is not rewritten. See D-029.
 
 ## D-026 lucide-react for icons — Accepted
 **Context:** the student asked for "real icons" in the second glass pass. Hand-drawn SVG
@@ -235,6 +246,50 @@ never import the library directly and a future swap touches one file. **Alternat
 Heroicons (smaller set, fewer finance glyphs), Phosphor (larger, heavier), keeping our own
 SVGs (inconsistent stroke and optical size).
 
+## D-027 `uv lock` replaces `pip lock` — Accepted
+**Context:** the PR 1 review found that `pylock.toml` (D-022) listed only macOS arm64
+wheels, so `pip install -r pylock.toml` fails on Linux, where CI, Docker, and AWS run.
+**Decision:** `services/api/uv.lock` is the only Python lockfile. uv resolves once for every
+platform and Python version allowed by `requires-python`, recording markers for
+platform-only packages (for example `colorama` and `tzdata` on Windows). `make api-setup`
+runs `uv sync --frozen --extra dev --python 3.12` (install exactly the lock, never
+re-resolve); `make api-lock` runs `uv lock`; `make api-check` starts with `uv lock --check`,
+which fails if `pyproject.toml` and the lock disagree. The version ranges in
+`pyproject.toml` are unchanged, and every package shared with the old lock kept the same
+version (60 of 60). **Alternatives:** `pip lock` per platform (several files, still
+experimental); `pip-tools` (one platform per compile, no project install). **Consequences:**
+contributors need uv installed (README prerequisites). **Verified (2026-12-16):** a fresh
+environment built with the cache disabled from the lock alone passed ruff and pytest (196
+passed, 1 skipped) on macOS arm64. The locked set also installs, with hashes, for
+`x86_64-manylinux_2_28` and `aarch64-manylinux_2_28` targets. **Not verified:** running the
+tests on Linux. No container runtime or CI was available; first Linux CI run will close this.
+
+## D-028 Anthropic API direct; Claude Sonnet 5.5 for all roles at first — Accepted
+**Context:** D-020 deferred the provider and model; earlier notes listed OpenRouter as a
+candidate. **Decision:** call Claude through the Anthropic API directly. Start with Claude
+Sonnet 5.5 (`claude-sonnet-5-5`) for all seven roles. Move a narrow worker to Claude Haiku
+5.5 only after evals show its quality holds there. The model is configuration
+(`MODEL_ID`); the key is `ANTHROPIC_API_KEY`, read only from the environment. Both are
+reserved in `services/api/.env.example` for the live-model milestone (Month 1, Week 2) and
+are not read by the app yet. The SDK dependency is added with the adapter, not before.
+Automated tests keep the fake adapter (D-020); real-model runs stay opt-in and reported
+separately. **Alternatives:** OpenRouter (one key for many providers, but adds a second
+company to the data path with its own retention terms); a cloud-hosted route such as
+Amazon Bedrock (could be revisited with the Month 2 AWS work). **Limits:** going direct
+removes one intermediary; it does not establish institutional approval. University
+data-retention requirements remain open (open question 6, `RESEARCH_BOUNDARIES.md`).
+
+## D-029 Students talk to Milo; roles use functional names — Accepted
+**Decision:** Milo is the only assistant students address. The seven backend
+responsibilities are shown with plain functional names: Orchestrator, Learner Profile,
+Learning Planner, Decision Support, Behavioral Support, Resource Guide, Safety (backend
+values unchanged). The screen is "Roles" at `/roles`; `/crew` redirects there permanently.
+Home and the chat walkthrough link to it as "See the seven roles", and the chat trace is a
+"Role trace". Each role's orb shows its icon rather than an initial, since two names start
+with the same letter. `roles.test.ts` checks each display name against the backend `Role`
+values. **Reason:** replaces D-025, whose third-party character names do not belong in a
+public research repository; functional names also match what the code logs and tests.
+
 ---
 
 ## Open questions for the research team
@@ -244,5 +299,6 @@ SVGs (inconsistent stroke and optical size).
 4. Who verifies and maintains `approved_resources` listings, and how often?
 5. Which campus resources (financial aid, basic needs, counseling) can be listed, and
    with whose permission?
-6. Is a model provider with acceptable data-retention terms available through the
-   university (relevant before any non-fictional data, never in Month 1)?
+6. Do the Anthropic API's data-retention terms (D-028) meet the university's
+   requirements, or is an institutional agreement needed? (Relevant before any
+   non-fictional data, never in Month 1.)

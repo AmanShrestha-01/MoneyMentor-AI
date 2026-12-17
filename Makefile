@@ -1,5 +1,4 @@
 # Convenience commands. Each target is a thin wrapper — read it to see the real command.
-PYTHON ?= python3.12
 API := services/api
 WEB := apps/web
 
@@ -7,14 +6,12 @@ WEB := apps/web
 
 setup: api-setup web-setup ## Install all dependencies
 
-api-setup: ## Install exact locked versions (pylock.toml), then this project without deps
-	cd $(API) && $(PYTHON) -m venv .venv && .venv/bin/pip install -r pylock.toml \
-		&& .venv/bin/pip install --no-deps -e .
+api-setup: ## Install exact locked versions from uv.lock into services/api/.venv (D-027)
+	cd $(API) && uv sync --frozen --extra dev --python 3.12
 	@test -f $(API)/.env || cp $(API)/.env.example $(API)/.env
 
-api-lock: ## Re-lock third-party deps after editing pyproject.toml (D-022)
-	cd $(API) && .venv/bin/python -c "import tomllib; p = tomllib.load(open('pyproject.toml', 'rb'))['project']; print('\n'.join(p['dependencies'] + p['optional-dependencies']['dev']))" \
-		| .venv/bin/pip lock -r /dev/stdin -o pylock.toml
+api-lock: ## Re-lock after editing pyproject.toml; commit the new uv.lock (D-027)
+	cd $(API) && uv lock --python 3.12
 
 web-setup:
 	cd $(WEB) && npm install
@@ -41,7 +38,7 @@ eval: ## Run the scenario dataset through the deterministic demo graph (no model
 check: api-check web-check ## Run every automated check
 
 api-check:
-	cd $(API) && .venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/pytest
+	cd $(API) && uv lock --check --python 3.12 && .venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/pytest
 
 web-check:
 	cd $(WEB) && npm run lint && npm run typecheck && npm test && npm run build

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalculatorIcon, ChatIcon, CrewIcon, HomeIcon, LearnIcon, ResourcesIcon, UserIcon } from "@/components/icons";
+import { CalculatorIcon, ChatIcon, RolesIcon, HomeIcon, LearnIcon, ResourcesIcon, UserIcon } from "@/components/icons";
 import { brand } from "@/lib/brand";
 
 const dockNav = [
@@ -11,7 +11,7 @@ const dockNav = [
   { label: `Ask ${brand.assistantName}`, href: "/chat", Icon: ChatIcon },
   { label: "Decision Lab", href: "/decision-lab", Icon: CalculatorIcon },
   { label: "Resources", href: "/resources", Icon: ResourcesIcon },
-  { label: "Crew", href: "/crew", Icon: CrewIcon },
+  { label: "Roles", href: "/roles", Icon: RolesIcon },
 ];
 
 /**

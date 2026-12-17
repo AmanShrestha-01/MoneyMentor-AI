@@ -144,9 +144,9 @@ whether it merges into the budget calculator is open (D-018).
 ## 6. Proposed: models, retrieval, data
 
 **Models.** One small adapter interface (`generate_structured(contract, messages) →
-validated contract + usage`), so provider code stays in one module. OpenRouter or a
-direct provider; verify tool calling and structured output for the chosen model before
-use. Automated tests use a fake adapter, and real-model runs are a separate, labelled
+validated contract + usage`), so provider code stays in one module. Provider: the
+Anthropic API, called directly; model: Claude Sonnet 5.5 for all seven roles at first,
+set by `MODEL_ID` (D-028). Verify tool calling and structured output before use. Automated tests use a fake adapter, and real-model runs are a separate, labelled
 mode (D-020).
 
 **Retrieval (Week 3).** Small reviewed budgeting and cash-flow collection → passages with
@@ -200,7 +200,7 @@ the research team approves procedures (`RESEARCH_BOUNDARIES.md`).
 ## 9. Frontend
 
 **Implemented (2026-12-16, branch `feat/glass-ui`): glass UI, still a scripted preview.**
-Seven student screens (Home, Learn, Ask Milo, Decision Lab, Resources, Crew, Profile &
+Seven student screens (Home, Learn, Ask Milo, Decision Lab, Resources, Roles, Profile &
 Privacy) plus `/project` and `/how-it-works`. All data is fictional and no AI model is
 called. The chat walkthrough still uses the TypeScript cash-flow preview calculator, not
 `POST /tools/budget`.
@@ -216,11 +216,12 @@ called. The chat walkthrough still uses the TypeScript cash-flow preview calcula
   balance chart; spending by category shows as a donut. Both are built from fictional
   fixtures by pure helpers in `lib/finance-visuals.ts` (tested: categories add up to the
   month, and the curve ends exactly at income minus spending).
-- **Crew labels** (`apps/web/src/lib/crew.ts`): display names for the seven roles (Luffy =
-  orchestrator, Nami = decision support, Chopper = safety, Robin, Zoro, Usopp, Sanji).
-  Code, logs, and evals keep the functional `Role` values (D-025). `crew.test.ts` parses
-  `contracts.py`, so a renamed role or an untrue "runs in the demo graph" badge fails the
-  frontend tests.
+- **Roles screen** (`/roles`, data in `apps/web/src/lib/roles.ts`): the seven roles with
+  plain functional names (Orchestrator, Learner Profile, Learning Planner, Decision Support,
+  Behavioral Support, Resource Guide, Safety). Students talk to Milo only (D-029). `/crew`
+  redirects to `/roles` (308). `roles.test.ts` parses `contracts.py`, so a renamed role, a
+  changed display name, or an untrue "runs in the demo graph" badge fails the frontend
+  tests.
 
 **Known conflicts:** `/how-it-works` still describes n8n, and `/project` still has the
 proposal's "six agent functions" card. Both should be reconciled with §3 when the minimal

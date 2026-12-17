@@ -276,3 +276,31 @@ background.
 
 **Delegate this.** Tuning easing curves, shadow values, and gradient stops.
 
+
+---
+
+## 11. Lockfiles that work on every platform (uv)
+
+**Purpose.** A lockfile records the exact version (and file hash) of every package, so a
+laptop, CI, and a server install the same thing. `pyproject.toml` says what we *accept*
+(`fastapi>=0.162,<0.163`); the lock says what we *install* (`fastapi 0.162.x`, this hash).
+
+**Where it fits.** `services/api/uv.lock`, created by `make api-lock`, installed by
+`make api-setup`, checked by `make api-check`.
+
+**When industry uses it.** Always for applications. The trap we hit: our first lock
+(`pip lock`) recorded only the wheels for the machine that made it (macOS arm64), so Linux
+installs failed. A *universal* lock (uv, Poetry, PDM) resolves once for all platforms and
+stores markers such as `sys_platform == 'win32'` for packages only some platforms need.
+
+**Example.**
+```bash
+uv lock            # resolve once, for every platform → uv.lock
+uv lock --check    # fail if pyproject.toml changed but the lock didn't
+uv sync --frozen   # install exactly the lock into .venv; never re-resolve
+```
+
+**Own this.** When to re-lock (after editing `pyproject.toml`), reading the lock diff in
+review, and the rule that a dependency change is a decision (CLAUDE.md rule 7).
+
+**Delegate this.** Resolver internals and wheel-tag details.
