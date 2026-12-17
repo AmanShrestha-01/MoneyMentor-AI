@@ -199,6 +199,42 @@ conversation or repository. Faculty-stated goals are carried over from earlier r
 marked for re-verification (`PROJECT_BRIEF.md` §1). **Action:** add the proposal (or the
 relevant excerpts) to the repo or the next session, and reconcile.
 
+## D-024 Glass UI with CSS-only 3D — Provisional
+**Context:** the student asked for a glass interface with 3D, hover effects, and more
+visuals, in a simple, student-friendly style (references: a glass portfolio site, Bloom,
+Robinhood). **Decision:** rebuild the preview on the existing stack. Glass comes from
+`backdrop-filter`, orbs from radial gradients, tilt and parallax from `perspective`
+transforms driven by CSS custom properties set in pointer handlers. Fonts: Inter, plus
+Caveat for the assistant's name only, via `next/font`. **Alternatives:** Three.js / React
+Three Fiber (real 3D, but a large dependency and GPU cost for decoration), Framer Motion
+(nicer springs, but another dependency). Either can be revisited if a feature needs it.
+The second pass (same day) added a deep-emerald "money" surface, spinning CSS coins with a
+stacked edge, a floating budget card, self-drawing SVG charts, and count-up numbers via an
+animated `@property` integer, still without a 3D or animation library. Icons: D-026.
+**Guardrails:** motion is decoration only and stops under `prefers-reduced-motion`; text
+colors meet WCAG AA (the design's `#16a34a` button green fails with white text, so
+buttons use `#15803d`); raw hex lives only in `globals.css` tokens.
+
+## D-025 Crew names are display labels for the seven roles — Provisional
+**Context:** the student named the orchestrator Luffy and the workers Zoro, Sanji, Nami,
+Usopp, Robin, and Chopper. **Decision:** the names appear in the UI only
+(`apps/web/src/lib/crew.ts`); the backend `Role` enum and everything that logs or tests
+behavior keep functional names. Mapping: Luffy = orchestrator, Nami = decision support,
+Chopper = safety and escalation, Robin = learning planning, Zoro = learner profile,
+Usopp = behavioral support, Sanji = resource navigation. Students talk to Milo; the crew
+works behind Milo. Names only: no character artwork or logos. **To confirm:** the mapping,
+and whether students should address Milo or Luffy. A frontend test keeps the labels in
+step with `contracts.py`.
+
+## D-026 lucide-react for icons — Accepted
+**Context:** the student asked for "real icons" in the second glass pass. Hand-drawn SVG
+paths looked inconsistent next to the richer design. **Decision:** add `lucide-react`
+(ISC license, tree-shaken per icon, no runtime config). All icons go through
+`apps/web/src/components/icons.tsx`, which renames them and forces `aria-hidden`, so pages
+never import the library directly and a future swap touches one file. **Alternatives:**
+Heroicons (smaller set, fewer finance glyphs), Phosphor (larger, heavier), keeping our own
+SVGs (inconsistent stroke and optical size).
+
 ---
 
 ## Open questions for the research team

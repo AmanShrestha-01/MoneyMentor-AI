@@ -13,13 +13,55 @@ Computer Science, Morgan State University.
 > **Status: Month 1, Milestone 1 (2026-12-16).** The backend has an integer-cents budget
 > calculator (`POST /tools/budget`), typed contracts for the graph state and seven agent
 > roles, and a **deterministic LangGraph infrastructure demonstration**. It is not an
-> autonomous agent, and **no AI model is connected**. The web app is still the scripted
-> Phase 1 preview with fictional data. See [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md)
-> and [docs/ROADMAP.md](docs/ROADMAP.md).
+> autonomous agent, and **no AI model is connected**. The web app has a new glass
+> interface, but it is still a scripted preview with fictional data. See
+> [docs/PROJECT_BRIEF.md](docs/PROJECT_BRIEF.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
 
 MoneyMentor is **not** a financial adviser. It never accesses bank accounts, moves money,
 applies for financial products, or makes decisions for students. See
 [docs/RESEARCH_BOUNDARIES.md](docs/RESEARCH_BOUNDARIES.md).
+
+## What it looks like
+
+![MoneyMentor home screen: an emerald balance card with a chart, a floating 3D budget card with coins, quick actions, a spending donut, and learning progress](docs/images/glass-home.png)
+
+The web app reads like a student finance app: the month's balance sits on a deep-emerald
+glass card with a chart that draws itself, spending shows as a donut, and a floating 3D
+budget card is circled by spinning coins. Cards are frosted glass and tilt toward the
+pointer. All motion and 3D is plain CSS (no 3D library), icons come from
+[lucide](https://lucide.dev), and everything stops moving for anyone with reduced motion
+turned on. Every amount shown is fictional.
+
+| Screen | Route | What a student can do |
+|---|---|---|
+| Home | `/` | This month's budget, the next lesson, learning progress, goals, quick questions |
+| Learn | `/learning` | Lesson path, a five-minute lesson, a quick check, a confidence rating |
+| Ask Milo | `/chat` | A scripted walkthrough: consent, an exact calculation, options, "the choice is yours" |
+| Decision Lab | `/decision-lab` | Cash-flow and loan calculators with sliders and visual breakdowns |
+| Resources | `/resources` | Verified national resources; campus entries are marked placeholders |
+| Crew | `/crew` | Meet the seven agent roles and follow a question through them |
+| Profile & Privacy | `/privacy` | Consent switches, goals, export and delete (prototype only) |
+| Research | `/project`, `/how-it-works` | Progress report and a step-by-step system walkthrough |
+
+### The crew behind Milo
+
+Students talk to **Milo**. Behind Milo, seven roles each do one job. In the UI they have
+crew names; the code keeps functional role names
+([D-025](docs/DECISIONS.md)), and a test keeps the two in step.
+
+| Crew name | Backend role | Job | Today |
+|---|---|---|---|
+| Luffy | `orchestrator` | Routes each question to one specialist; enforces limits | Deterministic demo |
+| Nami | `decision_support` | Compares options; asks the budget tool to calculate in cents | Deterministic demo |
+| Chopper | `safety_escalation` | Checks every answer with rules in code; points to human help | Deterministic demo |
+| Robin | `learning_planning` | Picks short lessons from the approved library | Contract only |
+| Zoro | `learner_profile` | Proposes profile updates the student approves | Contract only |
+| Usopp | `behavioral_support` | Optional nudges, with "no nudge" always allowed | Contract only |
+| Sanji | `resource_navigation` | Finds help from a verified directory | Contract only |
+
+None of them can move money, apply for anything, or decide for a student.
+
+![The Crew screen: Luffy as captain, a "follow a question" route control, and specialist cards](docs/images/glass-crew.png)
 
 ## Tech stack
 
@@ -27,7 +69,7 @@ applies for financial products, or makes decisions for students. See
 
 | Layer | Technology |
 |---|---|
-| Frontend | Next.js 16.4 (App Router, Cache Components), React 19.3, TypeScript 5.9, Tailwind CSS 4.3 |
+| Frontend | Next.js 16.4 (App Router, Cache Components), React 19.3, TypeScript 5.9, Tailwind CSS 4.3; Inter and Caveat via `next/font`; glass and 3D effects in plain CSS (D-024); lucide-react icons (D-026) |
 | Backend | Python 3.12, FastAPI 0.162, Pydantic 2.14, Uvicorn 0.54 |
 | Orchestration | LangGraph 1.3 (deterministic demo graph; no model yet) |
 | Database | PostgreSQL 18, SQLAlchemy 2.1, Alembic 1.20, psycopg 3.3 |
@@ -48,7 +90,7 @@ applies for financial products, or makes decisions for students. See
 ## Repository layout
 
 ```
-apps/web/          Next.js 16 frontend (App Router, TypeScript, Tailwind CSS 4)
+apps/web/          Next.js 16 frontend (App Router, TypeScript, Tailwind CSS 4, glass UI)
 services/api/      FastAPI backend (Python 3.12, SQLAlchemy 2.1, Alembic, psycopg 3)
   app/tools/       Pure calculators (stdlib only)
   app/agents/      Role contracts, tool gateway, deterministic LangGraph demo
@@ -137,6 +179,11 @@ make api-check   # ruff lint + format check + pytest (includes the scenario data
 make eval        # scenario runner report (deterministic demo, no model calls)
 make web-check   # eslint + tsc + unit tests (node:test) + production build
 ```
+
+> **Known issue:** Next.js 16.4.3 has a published security advisory. `next build` and
+> `next dev` print a warning about it, and the first run can stop with
+> `SecurityFatalError`; running the command again continues. The fix is an upgrade to
+> 16.5.x, planned as its own change.
 
 The database integration test is skipped unless `TEST_DATABASE_URL` is set:
 

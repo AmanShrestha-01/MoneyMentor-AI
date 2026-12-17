@@ -9,7 +9,8 @@ The plan was re-baselined on 2026-12-16 to the seven-role LangGraph direction
 
 ## Already in place (before the re-baseline)
 
-- ✅ Next.js UI preview (fictional data, scripted Milo, `/project`, `/how-it-works`)
+- ✅ Next.js UI preview (fictional data, scripted Milo, `/project`, `/how-it-works`).
+  Original clickable prototype: https://claude.ai/artifact/JzKKihrZUoTS5akdZFYiJA
 - ✅ FastAPI app factory, settings, health checks; SQLAlchemy and Alembic configured
 - ✅ `calculate_cash_flow` (Decimal dollars) with unit tests
 
@@ -25,6 +26,16 @@ The plan was re-baselined on 2026-12-16 to the seven-role LangGraph direction
 | Minimal deterministic LangGraph path | Orchestrator → decision support → gateway → safety → finalize; labelled infrastructure demo | ✅ |
 | Initial scenario dataset + runner | `evals/scenarios/budget_v1.json` (12 dev cases); `make eval` | ✅ |
 | Reproducible dependencies | `pylock.toml`; fresh venv passes tests | ✅ |
+
+### Added on request: glass UI redesign ✅ (2026-12-16, branch `feat/glass-ui`)
+Not one of Week 1's deliverables. The web preview was rebuilt in a glass style (design
+concept: https://claude.ai/artifact/S73v7g58wfPmN16jsMmpE1): floating dock, 3D tilt and
+parallax orbs, a new Crew screen, sliders in the Decision Lab. A second pass made it
+finance-first: balance on a deep-emerald card with a balance chart, spending donut, 3D coins
+and a floating budget card, real icons (lucide-react), and shorter page descriptions. It is still fictional data
+with no model. Checks: lint, typecheck, 16 `node:test` tests (including the crew/role
+drift test and the chart-data checks), and `next build` (all 12 routes; it warns about the Next.js 16.4.3 security
+advisory, and the upgrade is a separate change).
 
 ### Week 2: orchestrator and decision support with a model ⬜
 - Model adapter (one provider) and a fake adapter for tests; choose and document the model
