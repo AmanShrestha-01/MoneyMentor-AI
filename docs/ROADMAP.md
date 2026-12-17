@@ -34,8 +34,8 @@ parallax orbs, a new roles screen (now `/roles`, D-029), sliders in the Decision
 finance-first: balance on a deep-emerald card with a balance chart, spending donut, 3D coins
 and a floating budget card, real icons (lucide-react), and shorter page descriptions. It is still fictional data
 with no model. Checks: lint, typecheck, 16 `node:test` tests at the time (17 after the PR 1 review fixes; including the role
-drift test and the chart-data checks), and `next build` (all 12 routes; it warns about the Next.js 16.4.3 security
-advisory, and the upgrade is a separate change).
+drift test and the chart-data checks), and `next build` (all 12 routes; at the time it warned about the Next.js 16.4.3 security
+advisories, fixed later by D-030).
 
 ### PR 1 review fixes (branch `fix/pr1-review`, 2026-12-16)
 Maintenance only, no new features. These are engineering changes; none measures student outcomes.
@@ -45,8 +45,9 @@ Maintenance only, no new features. These are engineering changes; none measures 
   reserved for Week 2, no SDK yet.
 - ✅ Functional role names and the `/roles` screen replace the character names (D-029).
 - ✅ Proposal reviewed and summarized in `PROPOSAL_SUMMARY.md`; brief reconciled (D-023).
-- ⬜ Follow-up, next: upgrade Next.js past the open security advisories before any shared
-  deployment.
+- 🟡 Follow-up (PR #4, in review): Next.js 16.4.3 → 16.5.2, fixing fifteen published
+  Next.js advisories (eight were missing from `npm audit`'s database), plus patch updates to
+  lint tooling (D-030, branch `fix/nextjs-security`).
 
 ### Week 2: orchestrator and decision support with a model ⬜
 - Model adapter for the Anthropic API (Claude Sonnet 5.5, `MODEL_ID`, D-028) and a fake

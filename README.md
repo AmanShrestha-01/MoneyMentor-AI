@@ -70,7 +70,7 @@ None of the roles can move money, apply for anything, or decide for a student.
 
 | Layer | Technology |
 |---|---|
-| Frontend | Next.js 16.4 (App Router, Cache Components), React 19.3, TypeScript 5.9, Tailwind CSS 4.3; Inter and Caveat via `next/font`; glass and 3D effects in plain CSS (D-024); lucide-react icons (D-026) |
+| Frontend | Next.js 16.5 (App Router, Cache Components), React 19.3, TypeScript 5.9, Tailwind CSS 4.3; Inter and Caveat via `next/font`; glass and 3D effects in plain CSS (D-024); lucide-react icons (D-026) |
 | Backend | Python 3.12, FastAPI 0.162, Pydantic 2.14, Uvicorn 0.54 |
 | Orchestration | LangGraph 1.3 (deterministic demo graph; no model yet) |
 | Database | PostgreSQL 18, SQLAlchemy 2.1, Alembic 1.20, psycopg 3.3 |
@@ -183,10 +183,12 @@ make eval        # scenario runner report (deterministic demo, no model calls)
 make web-check   # eslint + tsc + unit tests (node:test) + production build
 ```
 
-> **Known issue:** Next.js 16.4.3 has a published security advisory. `next build` and
-> `next dev` print a warning about it, and the first run can stop with
-> `SecurityFatalError`; running the command again continues. The fix is an upgrade to
-> 16.5.x, planned as its own change.
+> **Security:** Next.js is on 16.5.2, which fixes every published Next.js advisory that
+> affected the earlier 16.4.3 (D-030). On 2026-12-16 `npm audit` in `apps/web` reported 0,
+> and no Next.js repository advisory listed 16.5.2. `npm audit` can lag behind new
+> advisories, so also check https://github.com/vercel/next.js/security/advisories after
+> dependency changes. This is a local research preview: it has no login and is not ready
+> for shared deployment.
 
 The database integration test is skipped unless `TEST_DATABASE_URL` is set:
 
