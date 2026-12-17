@@ -45,8 +45,9 @@ Maintenance only, no new features. These are engineering changes; none measures 
   reserved for Week 2, no SDK yet.
 - ✅ Functional role names and the `/roles` screen replace the character names (D-029).
 - ✅ Proposal reviewed and summarized in `PROPOSAL_SUMMARY.md`; brief reconciled (D-023).
-- ✅ Follow-up: Next.js 16.4.3 → 16.4.6, fixing seven published advisories, plus patch
-  updates to lint tooling; `npm audit` reports 0 (D-030, branch `fix/nextjs-security`).
+- 🟡 Follow-up (PR #4, in review): Next.js 16.4.3 → 16.5.2, fixing fifteen published
+  Next.js advisories (eight were missing from `npm audit`'s database), plus patch updates to
+  lint tooling (D-030, branch `fix/nextjs-security`).
 
 ### Week 2: orchestrator and decision support with a model ⬜
 - Model adapter for the Anthropic API (Claude Sonnet 5.5, `MODEL_ID`, D-028) and a fake

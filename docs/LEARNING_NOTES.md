@@ -311,28 +311,36 @@ review, and the rule that a dependency change is a decision (CLAUDE.md rule 7).
 
 **Purpose.** Decide quickly whether a published vulnerability affects us and what fixes it.
 
-**Where it fits.** `npm audit` (web) and the GitHub advisory database. D-030 is a worked
-example.
+**Where it fits.** `npm audit` (web), the GitHub Advisory Database, and the project's own
+advisory page (for Next.js: https://github.com/vercel/next.js/security/advisories). D-030
+is a worked example, including a mistake.
 
 **When industry uses it.** On every dependency alert. Teams triage by three facts, in this
-order: the *affected range* (is our version inside it?), the *first patched version* (the
-smallest safe upgrade), and *where the code runs* (in production, or only in developer
-tooling such as ESLint).
+order:
+1. the *affected range*: is our version inside it?
+2. the *first patched version*: the smallest safe upgrade
+3. *where the code runs*: in production, or only in developer tooling such as ESLint
+
+**The mistake we made.** `npm audit` reads the global GitHub Advisory Database. A project
+can publish an advisory on its own repository before that database includes it. On
+2026-12-16, eight Next.js advisories affecting every version up to 16.5.1 were published
+that way, so `npm audit` said "0 vulnerabilities" for 16.4.6. We first chose 16.4.6 as "the
+smallest patch" and called 16.5.2 an optional feature upgrade. Wrong: the smallest safe
+version is the highest *first patched version* across all advisories that apply, wherever
+they are published.
 
 **Example.**
 ```bash
-npm audit                                   # what is affected, and the fix npm suggests
-gh api /advisories/GHSA-xxxx-xxxx-xxxx \
-  --jq '.vulnerabilities[].first_patched_version'
-npm install --save-exact next@16.4.6        # smallest patch that fixes it
-npm audit fix                               # transitive fixes within existing ranges
+npm audit                                              # global database only
+gh api "/repos/vercel/next.js/security-advisories?state=published&per_page=30" \
+  --jq '.[] | [.ghsa_id, .severity, (.vulnerabilities[].vulnerable_version_range)] | @tsv'
+npm install --save-exact next@16.5.2 eslint-config-next@16.5.2   # keep the pair in step
+npm ci && npm audit                                    # clean install, then re-check
 ```
-Prefer a patch release on the same minor line for a security fix; treat a newer minor
-version as a separate change with its own review. Re-running a command that stopped on a
-security warning is not a fix.
+Re-running a command that stopped on a security warning is not a fix.
 
-**Own this.** The triage decision and the rule that nothing is deployed for shared use with
-known open advisories.
+**Own this.** The triage decision, checking every advisory source, and the rule that
+nothing is deployed for shared use with known open advisories.
 
 **Delegate this.** Reading long dependency trees to find which package pulls in the
 vulnerable one (`npm ls <pkg>`).

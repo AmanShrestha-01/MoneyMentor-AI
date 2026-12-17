@@ -290,23 +290,48 @@ with the same letter. `roles.test.ts` checks each display name against the backe
 values. **Reason:** replaces D-025, whose third-party character names do not belong in a
 public research repository; functional names also match what the code logs and tests.
 
-## D-030 Next.js 16.4.6 security patch — Accepted
-**Context:** `next@16.4.3` was affected by seven published advisories (medium severity):
-GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8, GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2,
-GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj, and GHSA-vvgp-ww4w-46vf. The GitHub advisory
-database lists 16.4.5 as the first patched version for all seven. `next build` stopped on
-its first run with `SecurityFatalError`. `npm audit` also flagged lint tooling: `cross-spawn`
-(critical, Windows-only), `minimatch`, and `semver`. **Decision:** pin `next` and
-`eslint-config-next` to 16.4.6, the newest patch release on the 16.4 line, and run
-`npm audit fix` without `--force`. That moves only patch and minor versions within existing
-ranges (for example `cross-spawn` 7.1.2, `semver` 7.8.6 and 6.3.2, `typescript-eslint`
-8.76.0); `package.json` changes only the two pins. **Alternatives:** 16.5.2, the latest
-release (a minor upgrade with new behavior; evaluate separately, not as a security fix);
-`next upgrade --agent=security` (automated; plain npm keeps every change visible in the
-diff). **Verified (2026-12-16):** `npm audit` reports 0 vulnerabilities; the first `make
-check` run exits 0 with no security warning; every page returns 200 on the dev server.
-**Not changed:** the app still has no authentication and is not ready for shared
-deployment.
+## D-030 Next.js 16.5.2 security upgrade — Accepted
+**Context:** `next@16.4.3` was affected by fifteen published Next.js advisories:
+- **Seven (medium), fixed in 16.4.5:** GHSA-mfr8-8qww-v76h, GHSA-vc7v-qv4w-wrv8,
+  GHSA-7qx7-33qx-rqx2, GHSA-f3mh-rxg3-f5g2, GHSA-pc58-hwjq-p385, GHSA-rhh4-g77r-r9qj,
+  GHSA-vvgp-ww4w-46vf.
+- **Eight (five high), published 2026-12-15 for every version up to 16.5.1, fixed in
+  16.5.2:** GHSA-v7pf-f7p7-pj9g (cross-site scripting via link prefetch), GHSA-4f2j-f7g9-g3gf,
+  GHSA-rq6j-fh97-5944, GHSA-88fg-wmqf-r2vf, GHSA-8887-pcm3-cj28, GHSA-7v27-pfr2-q832,
+  GHSA-v3w4-h9c5-whmh, GHSA-ccxq-p9j9-rxm5.
+
+`npm audit` also flagged lint tooling: `cross-spawn` (critical, Windows-only), `minimatch`,
+and `semver`.
+
+**Decision:** pin `next` and `eslint-config-next` together to **16.5.2**, the first release
+that fixes all fifteen. Run `npm audit fix` without `--force` for the tooling, which keeps
+patch and minor updates within existing ranges (`cross-spawn` 7.1.2, `semver` 7.8.6 and
+6.3.2, `minimatch` 11.0.13, `typescript-eslint` 8.76.0).
+
+The 16.5.2 lockfile also updates the Next.js family of packages, `sharp` 0.35.6 and
+`@swc/helpers` 0.5.24. It adds `@next/safe-image-optimization` 0.0.5, a Next.js
+dependency published by Vercel with memory-safe image decoders. Our config
+(`cacheComponents`, `partialPrefetching`, `redirects`) needed no change.
+
+**Correction:** the first version of this decision chose 16.4.6 and called 16.5.2 an
+optional feature upgrade. That was wrong. The eight December advisories were published as
+Next.js repository advisories but were not yet in the global GitHub Advisory Database that
+`npm audit` reads, so `npm audit` reported 0 for an affected version.
+
+**Rule:** before choosing a Next.js target, check the repository advisories
+(`gh api /repos/vercel/next.js/security-advisories`) as well as `npm audit`.
+
+**Alternatives:** 16.4.6 (still affected, rejected); `next upgrade --agent=security`
+(automated; plain npm keeps every change visible).
+
+**Verified (2026-12-16):**
+- `npm ci` clean install, then `npm audit`: 0.
+- No published repository advisory lists 16.5.2 as affected.
+- `make check` exits 0 on the first run with no security warning.
+- On the dev server and on `next start` (production build), every page returns 200, `/crew`
+  returns 308, an unknown path returns 404, and there are no console errors.
+
+**Not changed:** the app has no authentication and is not ready for shared deployment.
 
 ---
 
