@@ -38,7 +38,8 @@ drift test and the chart-data checks), and `next build` (all 12 routes; it warns
 advisory, and the upgrade is a separate change).
 
 ### Week 2: orchestrator and decision support with a model ⬜
-- Model adapter (one provider) and a fake adapter for tests; choose and document the model
+- Model adapter for the Anthropic API (Claude Sonnet 5.5, `MODEL_ID`, D-028) and a fake
+  adapter for tests; the SDK dependency is added with the adapter, not before
 - Orchestrator infers intent from `message`; scenario `intent` becomes an expected value
 - Decision support extracts inputs and writes explanations; numbers still come only from the tool
 - Pause/resume for clarification (`interrupt` + checkpointer); timeouts and bounded retries

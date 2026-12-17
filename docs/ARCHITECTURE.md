@@ -144,9 +144,9 @@ whether it merges into the budget calculator is open (D-018).
 ## 6. Proposed: models, retrieval, data
 
 **Models.** One small adapter interface (`generate_structured(contract, messages) →
-validated contract + usage`), so provider code stays in one module. OpenRouter or a
-direct provider; verify tool calling and structured output for the chosen model before
-use. Automated tests use a fake adapter, and real-model runs are a separate, labelled
+validated contract + usage`), so provider code stays in one module. Provider: the
+Anthropic API, called directly; model: Claude Sonnet 5.5 for all seven roles at first,
+set by `MODEL_ID` (D-028). Verify tool calling and structured output before use. Automated tests use a fake adapter, and real-model runs are a separate, labelled
 mode (D-020).
 
 **Retrieval (Week 3).** Small reviewed budgeting and cash-flow collection → passages with

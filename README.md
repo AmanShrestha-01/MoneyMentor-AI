@@ -81,7 +81,7 @@ None of them can move money, apply for anything, or decide for a student.
 
 | Technology | Purpose | When |
 |---|---|---|
-| API-hosted model behind a small adapter (provider open; OpenRouter a candidate) | Reasoning, extraction, explanations | Week 2 |
+| Claude via the Anthropic API (Sonnet 5.5 at first, D-028) behind a small adapter | Reasoning, extraction, explanations | Month 1, Week 2 |
 | pgvector + one documented embedding model | Retrieval over reviewed content | Week 3 |
 | Supabase (candidate) | Managed PostgreSQL hosting | Month 2 |
 | Langfuse; Ragas (selected metrics) | Trace inspection; RAG metrics | When the integrations exist |

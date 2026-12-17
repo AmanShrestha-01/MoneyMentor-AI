@@ -42,14 +42,18 @@ of the proposal or of Dr. Rahman.**
   validates and executes.
 - PostgreSQL (Supabase as the hosting candidate), SQLAlchemy/Alembic, and pgvector for
   retrieval, keeping application records, learner progress, and documents distinct.
-- API-hosted models behind a small adapter (OpenRouter or a direct provider).
+- Claude through the Anthropic API directly (no OpenRouter), behind a small adapter.
+  Claude Sonnet 5.5 serves all seven roles at first; narrow workers may move to Claude Haiku
+  5.5 only after evals show quality holds (D-028). The model ID is configuration
+  (`MODEL_ID`). This choice does not settle the university's data-retention requirements,
+  which stay open.
 - Evaluation from Milestone 1: versioned scenarios, structured traces, and a single-agent
   baseline for comparison.
 
 ## 3. Open decisions
 
-Tracked in `DECISIONS.md`: model and provider; embedding model; Supabase vs. local-only
-Postgres for Month 1; authentication mechanism; whether the Decimal `cash_flow` tool merges
+Tracked in `DECISIONS.md`: university data-retention terms for model use; embedding model;
+Supabase vs. local-only Postgres for Month 1; authentication mechanism; whether the Decimal `cash_flow` tool merges
 into the integer-cents budget calculator; AWS service for Month 2; the frontend preview's
 outdated n8n references.
 

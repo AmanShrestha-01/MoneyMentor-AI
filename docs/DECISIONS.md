@@ -255,6 +255,21 @@ passed, 1 skipped) on macOS arm64. The locked set also installs, with hashes, fo
 `x86_64-manylinux_2_28` and `aarch64-manylinux_2_28` targets. **Not verified:** running the
 tests on Linux. No container runtime or CI was available; first Linux CI run will close this.
 
+## D-028 Anthropic API direct; Claude Sonnet 5.5 for all roles at first — Accepted
+**Context:** D-020 deferred the provider and model; earlier notes listed OpenRouter as a
+candidate. **Decision:** call Claude through the Anthropic API directly. Start with Claude
+Sonnet 5.5 (`claude-sonnet-5-5`) for all seven roles. Move a narrow worker to Claude Haiku
+5.5 only after evals show its quality holds there. The model is configuration
+(`MODEL_ID`); the key is `ANTHROPIC_API_KEY`, read only from the environment. Both are
+reserved in `services/api/.env.example` for the live-model milestone (Month 1, Week 2) and
+are not read by the app yet. The SDK dependency is added with the adapter, not before.
+Automated tests keep the fake adapter (D-020); real-model runs stay opt-in and reported
+separately. **Alternatives:** OpenRouter (one key for many providers, but adds a second
+company to the data path with its own retention terms); a cloud-hosted route such as
+Amazon Bedrock (could be revisited with the Month 2 AWS work). **Limits:** going direct
+removes one intermediary; it does not establish institutional approval. University
+data-retention requirements remain open (open question 6, `RESEARCH_BOUNDARIES.md`).
+
 ---
 
 ## Open questions for the research team
@@ -264,5 +279,6 @@ tests on Linux. No container runtime or CI was available; first Linux CI run wil
 4. Who verifies and maintains `approved_resources` listings, and how often?
 5. Which campus resources (financial aid, basic needs, counseling) can be listed, and
    with whose permission?
-6. Is a model provider with acceptable data-retention terms available through the
-   university (relevant before any non-fictional data, never in Month 1)?
+6. Do the Anthropic API's data-retention terms (D-028) meet the university's
+   requirements, or is an institutional agreement needed? (Relevant before any
+   non-fictional data, never in Month 1.)
