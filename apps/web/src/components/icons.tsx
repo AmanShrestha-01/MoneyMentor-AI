@@ -32,7 +32,7 @@ import {
   Sparkles,
   Target,
   UserRound,
-  Users,
+  Workflow,
   Utensils,
   Wallet,
 } from "lucide-react";
@@ -50,7 +50,7 @@ export const LearnIcon = icon(GraduationCap);
 export const ChatIcon = icon(MessageCircle);
 export const CalculatorIcon = icon(Calculator);
 export const ResourcesIcon = icon(MapPin);
-export const CrewIcon = icon(Users);
+export const RolesIcon = icon(Workflow);
 export const UserIcon = icon(UserRound);
 export const ShieldIcon = icon(ShieldCheck);
 export const ArrowIcon = icon(ArrowRight);

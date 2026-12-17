@@ -39,29 +39,30 @@ turned on. Every amount shown is fictional.
 | Ask Milo | `/chat` | A scripted walkthrough: consent, an exact calculation, options, "the choice is yours" |
 | Decision Lab | `/decision-lab` | Cash-flow and loan calculators with sliders and visual breakdowns |
 | Resources | `/resources` | Verified national resources; campus entries are marked placeholders |
-| Crew | `/crew` | Meet the seven agent roles and follow a question through them |
+| Roles | `/roles` | See the seven agent roles behind Milo and follow a question through them (`/crew` redirects here) |
 | Profile & Privacy | `/privacy` | Consent switches, goals, export and delete (prototype only) |
 | Research | `/project`, `/how-it-works` | Progress report and a step-by-step system walkthrough |
 
-### The crew behind Milo
+### The seven roles behind Milo
 
-Students talk to **Milo**. Behind Milo, seven roles each do one job. In the UI they have
-crew names; the code keeps functional role names
-([D-025](docs/DECISIONS.md)), and a test keeps the two in step.
+Students talk to **Milo** only. Behind Milo, seven roles each do one job. The screen uses
+the same functional names as the code ([D-029](docs/DECISIONS.md)), and a test keeps them
+in step with the backend contracts.
 
-| Crew name | Backend role | Job | Today |
+| Role | Backend value | Job | Today |
 |---|---|---|---|
-| Luffy | `orchestrator` | Routes each question to one specialist; enforces limits | Deterministic demo |
-| Nami | `decision_support` | Compares options; asks the budget tool to calculate in cents | Deterministic demo |
-| Chopper | `safety_escalation` | Checks every answer with rules in code; points to human help | Deterministic demo |
-| Robin | `learning_planning` | Picks short lessons from the approved library | Contract only |
-| Zoro | `learner_profile` | Proposes profile updates the student approves | Contract only |
-| Usopp | `behavioral_support` | Optional nudges, with "no nudge" always allowed | Contract only |
-| Sanji | `resource_navigation` | Finds help from a verified directory | Contract only |
+| Orchestrator | `orchestrator` | Routes each question to one specialist; enforces limits | Deterministic demo |
+| Decision Support | `decision_support` | Compares options; asks the budget tool to calculate in cents | Deterministic demo |
+| Safety | `safety_escalation` | Checks every answer with rules in code; points to human help | Deterministic demo |
+| Learning Planner | `learning_planning` | Picks short lessons from the approved library | Contract only |
+| Learner Profile | `learner_profile` | Proposes profile updates the student approves | Contract only |
+| Behavioral Support | `behavioral_support` | Optional nudges, with "no nudge" always allowed | Contract only |
+| Resource Guide | `resource_navigation` | Finds help from a verified directory | Contract only |
 
-None of them can move money, apply for anything, or decide for a student.
+"Deterministic demo" means fixed rules in a LangGraph demo path, with no language model.
+None of the roles can move money, apply for anything, or decide for a student.
 
-![The Crew screen: Luffy as captain, a "follow a question" route control, and specialist cards](docs/images/glass-crew.png)
+![The Roles screen: the Orchestrator, a "follow a question" route control, and the specialist roles](docs/images/glass-roles.png)
 
 ## Tech stack
 

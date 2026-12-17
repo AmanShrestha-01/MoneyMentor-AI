@@ -25,7 +25,7 @@ import { BalanceChart, SpendingDonut } from "@/components/money-charts";
 import { Tilt } from "@/components/tilt";
 import { brand } from "@/lib/brand";
 import { calculateCashFlow, formatMoney } from "@/lib/calculators";
-import { allCrew } from "@/lib/crew";
+import { allRoles } from "@/lib/roles";
 import { demoStudent } from "@/lib/demo-fixtures";
 
 const categoryIcon = { rent: RentIcon, food: FoodIcon, fun: FunIcon, transport: BusIcon, phone: PhoneIcon };
@@ -221,18 +221,18 @@ export default function DashboardPage() {
         </section>
       </div>
 
-      {/* ---------- Trust + crew ---------- */}
+      {/* ---------- Trust + roles ---------- */}
       <section aria-label={`How ${brand.assistantName} works`} className="glass rise flex flex-wrap items-center justify-between gap-4 rounded-card px-6 py-5">
         <ul className="flex flex-wrap gap-x-6 gap-y-2 text-sm font-medium">
           <li className="flex items-center gap-2"><LockIcon className="size-[18px] text-primary" />No bank access</li>
           <li className="flex items-center gap-2"><ShieldIcon className="size-[18px] text-primary" />You make every decision</li>
           <li className="flex items-center gap-2"><SparkIcon className="size-[18px] text-primary" />Math done by tested code</li>
         </ul>
-        <Link href="/crew" className="group flex items-center gap-3">
+        <Link href="/roles" className="group flex items-center gap-3">
           <span className="flex -space-x-2.5">
-            {allCrew.map((m, i) => (
+            {allRoles.map((m, i) => (
               <span
-                key={m.name}
+                key={m.role}
                 aria-hidden="true"
                 className={`orb size-8 ring-2 ring-surface transition-transform duration-300 group-hover:-translate-y-1 ${m.orb}`}
                 style={{ transitionDelay: `${i * 35}ms` }}
@@ -240,7 +240,7 @@ export default function DashboardPage() {
             ))}
           </span>
           <span className="flex items-center gap-1 text-sm font-semibold text-primary">
-            Meet the crew
+            See the seven roles
             <ArrowIcon className="size-4 transition-transform group-hover:translate-x-1" />
           </span>
         </Link>

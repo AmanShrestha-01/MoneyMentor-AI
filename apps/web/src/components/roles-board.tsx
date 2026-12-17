@@ -5,7 +5,8 @@ import { ArrowIcon } from "@/components/icons";
 import { Tilt } from "@/components/tilt";
 import { Chip, CheckIcon, CrossIcon, pillStyle } from "@/components/ui";
 import { brand } from "@/lib/brand";
-import { captain, type CrewMember, crew, crewByRole } from "@/lib/crew";
+import { RoleIcon } from "@/components/role-icon";
+import { type AgentRole, orchestrator, roleByValue, workers } from "@/lib/roles";
 
 // Illustration of routing only: the orchestrator picks one worker, and every answer
 // passes the safety check. In Milestone 1 only the decision-support path runs (as a
@@ -18,11 +19,11 @@ const sampleQuestions = [
   { q: "Change my goal to saving $300.", role: "learner_profile" },
 ] as const;
 
-function StatusChip({ member }: { member: CrewMember }) {
+function StatusChip({ member }: { member: AgentRole }) {
   return member.status === "demo" ? <Chip tone="green">Runs in the demo graph</Chip> : <Chip tone="grey">Contract defined</Chip>;
 }
 
-function MemberCard({ member, highlighted }: { member: CrewMember; highlighted: boolean }) {
+function RoleCard({ member, highlighted }: { member: AgentRole; highlighted: boolean }) {
   return (
     <Tilt
       as="li"
@@ -30,8 +31,8 @@ function MemberCard({ member, highlighted }: { member: CrewMember; highlighted: 
       className={`glass flex flex-col gap-4 rounded-card p-5 transition-[outline-color] ${highlighted ? "outline-3 outline-offset-2 outline-primary-bright" : "outline-3 outline-transparent"}`}
     >
       <div className="flex items-center gap-3.5">
-        <span aria-hidden="true" className={`orb pop size-14 text-xl font-bold ${member.orb}`}>
-          <span>{member.name[0]}</span>
+        <span aria-hidden="true" className={`orb pop size-14 ${member.orb}`}>
+          <RoleIcon icon={member.icon} className="size-7" />
         </span>
         <div className="flex min-w-0 flex-col">
           <h3 className="text-lg font-bold leading-tight">{member.name}</h3>
@@ -55,40 +56,40 @@ function MemberCard({ member, highlighted }: { member: CrewMember; highlighted: 
   );
 }
 
-export function CrewBoard() {
+export function RolesBoard() {
   const [picked, setPicked] = useState<number | null>(0);
-  const route = picked === null ? null : crewByRole(sampleQuestions[picked].role);
+  const route = picked === null ? null : roleByValue(sampleQuestions[picked].role);
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Captain */}
+      {/* Orchestrator */}
       <Tilt as="section" max={5} className="glass rise overflow-hidden rounded-[2rem] p-6 sm:p-8">
-        <div aria-labelledby="captain-name" role="group" className="flex flex-wrap items-center gap-6 sm:gap-8">
-          <span aria-hidden="true" className={`orb pop bob size-28 text-4xl font-bold sm:size-32 ${captain.orb}`}>
-            <span>{captain.name[0]}</span>
+        <div aria-labelledby="orchestrator-name" role="group" className="flex flex-wrap items-center gap-6 sm:gap-8">
+          <span aria-hidden="true" className={`orb pop bob size-28 sm:size-32 ${orchestrator.orb}`}>
+            <RoleIcon icon={orchestrator.icon} className="size-12 sm:size-14" />
           </span>
           <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <Chip tone="green">Captain · orchestrator</Chip>
-              <StatusChip member={captain} />
+              <Chip tone="green">Routes every question</Chip>
+              <StatusChip member={orchestrator} />
             </div>
-            <h2 id="captain-name" className="text-3xl font-bold tracking-tight">{captain.name}</h2>
-            <p className="max-w-xl leading-relaxed text-muted-foreground">{captain.summary}</p>
+            <h2 id="orchestrator-name" className="text-3xl font-bold tracking-tight">{orchestrator.name}</h2>
+            <p className="max-w-xl leading-relaxed text-muted-foreground">{orchestrator.summary}</p>
             <ul className="flex flex-col gap-1.5 text-sm">
-              {captain.does.map((d) => (
+              {orchestrator.does.map((d) => (
                 <li key={d} className="flex gap-2"><CheckIcon />{d}</li>
               ))}
             </ul>
           </div>
           <div className="pop hidden flex-none lg:block">
             <p className="mb-3 text-center text-xs font-semibold uppercase tracking-wide text-muted-foreground">Routes to</p>
-            <ul className="grid grid-cols-3 gap-x-5 gap-y-3">
-              {crew.map((m, i) => (
+            <ul className="grid grid-cols-3 gap-x-5 gap-y-5">
+              {workers.map((m, i) => (
                 <li key={m.name} className="flex flex-col items-center gap-1.5">
-                  <span aria-hidden="true" className={`orb orb-hover size-12 text-base font-bold ${m.orb} ${["bob", "bob-slow", "bob-late"][i % 3]}`}>
-                    <span>{m.name[0]}</span>
+                  <span aria-hidden="true" className={`orb orb-hover size-12 ${m.orb} ${["bob", "bob-slow", "bob-late"][i % 3]}`}>
+                    <RoleIcon icon={m.icon} className="size-6" />
                   </span>
-                  <span className="text-xs font-semibold">{m.name}</span>
+                  <span className="max-w-20 text-center text-xs font-semibold leading-tight">{m.name}</span>
                 </li>
               ))}
             </ul>
@@ -99,7 +100,7 @@ export function CrewBoard() {
       {/* Route simulator */}
       <section aria-labelledby="route-title" className="glass rise flex flex-col gap-4 rounded-card p-6">
         <div className="flex flex-col gap-1">
-          <h2 id="route-title" className="text-base font-semibold">Follow a question through the crew</h2>
+          <h2 id="route-title" className="text-base font-semibold">Follow a question through the roles</h2>
           <p className="text-sm text-muted-foreground">Pick a question to see who would handle it.</p>
         </div>
         <div role="group" aria-label="Sample questions" className="flex flex-wrap gap-2">
@@ -113,13 +114,13 @@ export function CrewBoard() {
           {route ? (
             <ol aria-label="Route" className="flex flex-wrap items-center gap-2.5 sm:gap-3">
               {[
-                { m: captain, verb: "routes" },
+                { m: orchestrator, verb: "routes" },
                 { m: route, verb: "handles it" },
-                { m: crewByRole("safety_escalation") ?? captain, verb: "checks the answer" },
+                { m: roleByValue("safety_escalation") ?? orchestrator, verb: "checks the answer" },
               ].map(({ m, verb }, i) => (
                 <li key={`${m.name}-${verb}`} className="flex items-center gap-2.5 sm:gap-3">
                   <span key={`${picked}-${i}`} className="rise flex items-center gap-2.5 rounded-full bg-surface/70 py-1.5 pl-1.5 pr-4" style={{ animationDelay: `${i * 120}ms` }}>
-                    <span aria-hidden="true" className={`orb size-10 text-sm font-bold ${m.orb}`}><span>{m.name[0]}</span></span>
+                    <span aria-hidden="true" className={`orb size-10 ${m.orb}`}><RoleIcon icon={m.icon} className="size-5" /></span>
                     <span className="flex flex-col leading-tight">
                       <span className="text-sm font-semibold">{m.name}</span>
                       <span className="text-xs text-muted-foreground">{verb}</span>
@@ -138,19 +139,19 @@ export function CrewBoard() {
           )}
           {route && route.status !== "demo" && (
             <p className="mt-3 text-xs text-muted-foreground">
-              Design preview: {route.name}&apos;s path isn&apos;t built yet. Only Nami&apos;s path runs today, as a
+              Design preview: the {route.name} path isn&apos;t built yet. Only the Decision Support path runs today, as a
               deterministic demo with no AI model.
             </p>
           )}
         </div>
       </section>
 
-      {/* Crew grid */}
-      <section aria-labelledby="crew-grid-title" className="flex flex-col gap-4">
-        <h2 id="crew-grid-title" className="text-base font-semibold">The specialists</h2>
+      {/* Specialist roles */}
+      <section aria-labelledby="roles-grid-title" className="flex flex-col gap-4">
+        <h2 id="roles-grid-title" className="text-base font-semibold">The six specialist roles</h2>
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {crew.map((m) => (
-            <MemberCard key={m.name} member={m} highlighted={route?.name === m.name} />
+          {workers.map((m) => (
+            <RoleCard key={m.role} member={m} highlighted={route?.role === m.role} />
           ))}
         </ul>
       </section>

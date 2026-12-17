@@ -2,9 +2,9 @@
 
 import { useRef } from "react";
 import { brand } from "@/lib/brand";
-import { allCrew } from "@/lib/crew";
+import { allRoles } from "@/lib/roles";
 
-// Seven glossy orbs — one per crew member — circle the assistant's name and drift with
+// Seven glossy orbs — one per agent role — circle the assistant's name and drift with
 // the pointer at different depths (a cheap parallax 3D effect). Decorative only: the
 // orbs are hidden from assistive tech, and the CSS drops the motion for reduced-motion users.
 
@@ -37,11 +37,11 @@ export function OrbHero({ children }: { children?: React.ReactNode }) {
   return (
     <div ref={ref} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave} className="relative isolate px-2 py-10 sm:py-14">
       <div aria-hidden="true" className="absolute inset-0 -z-10">
-        {allCrew.map((member, i) => {
+        {allRoles.map((member, i) => {
           const spot = layout[i];
           return (
             <span
-              key={member.name}
+              key={member.role}
               className="parallax absolute"
               style={{ left: spot.left, top: spot.top, "--d": spot.depth } as React.CSSProperties}
             >

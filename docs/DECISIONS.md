@@ -217,16 +217,13 @@ animated `@property` integer, still without a 3D or animation library. Icons: D-
 colors meet WCAG AA (the design's `#16a34a` button green fails with white text, so
 buttons use `#15803d`); raw hex lives only in `globals.css` tokens.
 
-## D-025 Crew names are display labels for the seven roles — Provisional
-**Context:** the student named the orchestrator Luffy and the workers Zoro, Sanji, Nami,
-Usopp, Robin, and Chopper. **Decision:** the names appear in the UI only
-(`apps/web/src/lib/crew.ts`); the backend `Role` enum and everything that logs or tests
-behavior keep functional names. Mapping: Luffy = orchestrator, Nami = decision support,
-Chopper = safety and escalation, Robin = learning planning, Zoro = learner profile,
-Usopp = behavioral support, Sanji = resource navigation. Students talk to Milo; the crew
-works behind Milo. Names only: no character artwork or logos. **To confirm:** the mapping,
-and whether students should address Milo or Luffy. A frontend test keeps the labels in
-step with `contracts.py`.
+## D-025 Crew names are display labels for the seven roles — Superseded by D-029
+**Was:** the glass UI showed character-style nicknames, chosen by the student, as display
+labels for the seven roles, with an open question about whether students should address
+Milo or the orchestrator's nickname. **Superseded (PR 1 review):** the nicknames were
+third-party character names, which do not belong in a public research repository. They
+were removed from the UI, tests, and docs; earlier commits still contain them, and history
+is not rewritten. See D-029.
 
 ## D-026 lucide-react for icons — Accepted
 **Context:** the student asked for "real icons" in the second glass pass. Hand-drawn SVG
@@ -269,6 +266,17 @@ company to the data path with its own retention terms); a cloud-hosted route suc
 Amazon Bedrock (could be revisited with the Month 2 AWS work). **Limits:** going direct
 removes one intermediary; it does not establish institutional approval. University
 data-retention requirements remain open (open question 6, `RESEARCH_BOUNDARIES.md`).
+
+## D-029 Students talk to Milo; roles use functional names — Accepted
+**Decision:** Milo is the only assistant students address. The seven backend
+responsibilities are shown with plain functional names: Orchestrator, Learner Profile,
+Learning Planner, Decision Support, Behavioral Support, Resource Guide, Safety (backend
+values unchanged). The screen is "Roles" at `/roles`; `/crew` redirects there permanently.
+Home and the chat walkthrough link to it as "See the seven roles", and the chat trace is a
+"Role trace". Each role's orb shows its icon rather than an initial, since two names start
+with the same letter. `roles.test.ts` checks each display name against the backend `Role`
+values. **Reason:** replaces D-025, whose third-party character names do not belong in a
+public research repository; functional names also match what the code logs and tests.
 
 ---
 

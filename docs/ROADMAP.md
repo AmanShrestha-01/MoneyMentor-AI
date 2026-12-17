@@ -30,10 +30,10 @@ The plan was re-baselined on 2026-12-16 to the seven-role LangGraph direction
 ### Added on request: glass UI redesign ✅ (2026-12-16, branch `feat/glass-ui`)
 Not one of Week 1's deliverables. The web preview was rebuilt in a glass style (design
 concept: https://claude.ai/artifact/S73v7g58wfPmN16jsMmpE1): floating dock, 3D tilt and
-parallax orbs, a new Crew screen, sliders in the Decision Lab. A second pass made it
+parallax orbs, a new roles screen (now `/roles`, D-029), sliders in the Decision Lab. A second pass made it
 finance-first: balance on a deep-emerald card with a balance chart, spending donut, 3D coins
 and a floating budget card, real icons (lucide-react), and shorter page descriptions. It is still fictional data
-with no model. Checks: lint, typecheck, 16 `node:test` tests (including the crew/role
+with no model. Checks: lint, typecheck, 16 `node:test` tests at the time (17 after the PR 1 review fixes; including the role
 drift test and the chart-data checks), and `next build` (all 12 routes; it warns about the Next.js 16.4.3 security
 advisory, and the upgrade is a separate change).
 

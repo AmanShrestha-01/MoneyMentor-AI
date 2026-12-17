@@ -5,7 +5,7 @@ import { useState } from "react";
 import { buttonStyles, CheckIcon, Note, pillStyle } from "@/components/ui";
 import { brand } from "@/lib/brand";
 import { calculateCashFlow, formatMoney } from "@/lib/calculators";
-import { crewByRole } from "@/lib/crew";
+import { roleByValue } from "@/lib/roles";
 
 // Scripted walkthrough of the Phase 2 reference scenario. No AI is called: the flow shows
 // the intended consent → calculate → explain → alternatives pattern with real arithmetic.
@@ -40,7 +40,7 @@ function MiloBubble({ children }: { children: React.ReactNode }) {
   );
 }
 
-// The crew members who would handle the scripted answer in the full system (design).
+// The roles that would handle the scripted answer in the full system (design).
 const trace = [
   { role: "orchestrator", verb: "routed" },
   { role: "decision_support", verb: "calculated" },
@@ -243,10 +243,10 @@ export function ChatDemo() {
           </dl>
           {step === "result" && (
             <div className="flex flex-col gap-2 rounded-2xl bg-surface/70 p-3.5">
-              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Crew trace (design)</span>
+              <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Role trace (design)</span>
               <ol className="flex flex-wrap items-center gap-1.5 text-sm">
                 {trace.map(({ role, verb }, i) => {
-                  const m = crewByRole(role);
+                  const m = roleByValue(role);
                   if (!m) return null;
                   return (
                     <li key={role} className="flex items-center gap-1.5">
@@ -257,7 +257,7 @@ export function ChatDemo() {
                   );
                 })}
               </ol>
-              <Link href="/crew" className="text-xs font-semibold text-primary hover:underline">Meet the crew</Link>
+              <Link href="/roles" className="text-xs font-semibold text-primary hover:underline">See the seven roles</Link>
             </div>
           )}
           <Note>Numbers are calculated by tested code, not by the AI. {brand.assistantName} writes the explanation.</Note>
